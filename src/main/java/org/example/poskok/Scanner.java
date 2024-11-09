@@ -4,9 +4,8 @@ import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.Lexer;
 import org.antlr.v4.runtime.Token;
-import poskok.parser.Poskok;
-
 import java.util.List;
+import poskok.parser.Poskok;
 
 public class Scanner {
 
