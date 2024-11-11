@@ -3,9 +3,12 @@ package org.example;
 
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
+import org.antlr.v4.runtime.Lexer;
 import org.antlr.v4.runtime.Token;
+import org.example.poskok.Parser;
 import org.example.poskok.Poskok;
 import org.example.poskok.Scanner;
+import org.example.utils.PrettyPrint;
 
 import javax.xml.stream.Location;
 import java.io.BufferedReader;
@@ -30,16 +33,16 @@ public class Main {
 
     private static void runFile(String path) throws IOException {
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(path))) {
-            StringBuilder content = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                content.append(line).append(System.lineSeparator());
-            }
-            run(content.toString());
-        }
+//        try (BufferedReader reader = new BufferedReader(new FileReader(path))) {
+//            StringBuilder content = new StringBuilder();
+//            String line;
+//            while ((line = reader.readLine()) != null) {
+//                content.append(line).append(System.lineSeparator());
+//            }
+//            run(CharStreams.fromString(content.toString()));
+//        }
 
-
+        run(CharStreams.fromFileName(path));
         if (hadError) System.exit(65);
         if (hadRuntimeError) System.exit(70);
     }
@@ -58,29 +61,28 @@ public class Main {
                 break;
             }
 
-            //calculator.setHadError(false);
-            //calculator.setHadRuntimeError(false);
-            run(line);
+            poskok.setHadError(false);
+            poskok.setHadRuntimeError(false);
+            run(CharStreams.fromString(line));
             hadError = false;
         }
     }
 
-    private static void run(String source) {
-        Scanner scanner = new Scanner();
-        List<? extends Token> tokens = scanner.getAllTokens(source);
+    private static void run(CharStream source) {
+        Scanner scanner = new Scanner(poskok);
+        var tokens = scanner.getTokens(source);
 
         if(hadError) return;
         System.out.println(tokens);
-        //if (poskok.hadError()) return;
+        if (poskok.hadError()) return;
 
-        //Parser parser = new Parser(calculator);
-        //var tree = parser.getSyntaxTree(tokens);
+        Parser parser = new Parser(poskok);
+        var tree = parser.getSyntaxTree(tokens);
 
         /* ANTLR error recovers, so lets print it in its error recovered
            form.  */
-        //System.out.println("Syntax Tree: " + PrettyPrint.prettyPrintTree(tree, parser.getCalculatorParser().getRuleNames()));
-
-        //if (calculator.hadError()) return;
+        System.out.println("Syntax Tree: " + PrettyPrint.prettyPrintTree(tree, parser.getPoskokParser().getRuleNames()));
+        if (poskok.hadError()) return;
 
 
         //var pp = new ASTPrettyPrinter(System.out);

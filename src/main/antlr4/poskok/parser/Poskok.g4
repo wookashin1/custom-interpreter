@@ -1,18 +1,55 @@
-lexer grammar Poskok;
+grammar Poskok;
 //sintaksna pravila
 
-//start: statement* EOF;
-//
-//statement: declaration ';'
-//         | expression ';'
-//         | printStatement ';'
-//         ;
-//
-//declaration: INT | CHAR | BOOLEAN | NIZ ID '=' INT_CONST;
-//
-//expression: ;
-//
-//printStatement: ;
+start: statement* EOF;
+
+statement: declaration SEMICOLON
+         | printStatement SEMICOLON
+         | expression SEMICOLON
+         | forStatement
+         | whileStatement
+         | ifStatement
+         | functionStatement
+         ;
+
+declaration: (INT | CHAR | BOOLEAN | ARRAY) ID (ASSIGN expression)?;
+
+printStatement: PRINTF LEFT_PAR expression* RIGHT_PAR;
+
+ifStatement: IF '(' expression ')' '{' statement* '}' (ELSE '{' statement* '}')?;
+
+whileStatement: WHILE '(' expression ')' '{' statement* '}';
+
+forStatement: FOR '(' (declaration | expression)? ';' logical_expr? ';' declaration? ')' '{' statement* '}';
+
+functionStatement: (INT | CHAR | BOOLEAN | ARRAY) ID '(' paramList ')' '{' statement*  (RETURN atom ';')? '}';
+
+paramList: ((INT | CHAR | BOOLEAN | ARRAY)  ID (',' (INT | CHAR | BOOLEAN | ARRAY)  ID)*)?;
+
+
+
+expression:  assignment_expr
+           | logical_expr;
+
+assignment_expr: ID '=' expression;
+
+logical_expr: relation_expr ((AND | OR | NOT) relation_expr)*;
+
+relation_expr: addition_expr ((GREATER_THAN | LESS_THAN | LESS_EQ | GREATER_EQ | IS_EQUAL | NOT_EQUAL_TO) addition_expr)*;
+
+addition_expr: addition_expr (PLUS|MINUS) atom
+             | atom;
+
+atom: INT_CONST
+    | ID
+    | CHAR_CONST
+    | array_literal
+    | '(' expression ')'
+    ;
+
+array_literal: '[' (INT_CONST (',' INT_CONST)*)? ']';
+
+
 //leksicka pravila
 INT : 'broj';
 CHAR : 'karakter';
@@ -22,7 +59,6 @@ IF : 'ako';
 ELSE : 'inace';
 WHILE : 'dok';
 FOR : 'za';
-FUNCTION : 'fja';
 SCANF: 'skeniraj';
 PRINTF: 'ispisi';
 RETURN: 'vrati';
@@ -32,12 +68,14 @@ fragment FALSE: 'JOK';
 
 ASSIGN : '=';
 PLUS: '+';
+MINUS: '-';
 COMMA: ',';
 GREATER_THAN: '>';
 GREATER_EQ: '>=';
 LESS_THAN: '<';
 LESS_EQ: '<=';
 IS_EQUAL: '==';
+NOT_EQUAL_TO: '~=';
 AND : '&';
 OR: '|';
 NOT: '~';
