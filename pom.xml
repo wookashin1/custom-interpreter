@@ -40,6 +40,12 @@
                 <groupId>org.antlr</groupId>
                 <artifactId>antlr4-maven-plugin</artifactId>
                 <version>4.13.0</version>
+                <configuration>
+                    <arguments>
+                        <argument>-visitor</argument> <!-- Omogućava generisanje Visitor interfejsa -->
+                    </arguments>
+                    <outputDirectory>${project.build.directory}/generated-sources/antlr4</outputDirectory>
+                </configuration>
                 <executions>
                     <execution>
                         <goals>

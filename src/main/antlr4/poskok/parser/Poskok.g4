@@ -5,6 +5,7 @@ start: statement* EOF;
 
 statement: declaration SEMICOLON
          | printStatement SEMICOLON
+         | scanStatement SEMICOLON
          | expression SEMICOLON
          | forStatement
          | whileStatement
@@ -12,9 +13,11 @@ statement: declaration SEMICOLON
          | functionStatement
          ;
 
-declaration: (INT | CHAR | BOOLEAN | ARRAY) ID (ASSIGN expression)?;
+declaration: (INT | CHAR | BOOLEAN | ARRAY | STRING) ID (ASSIGN expression)?;
 
 printStatement: PRINTF LEFT_PAR expression* RIGHT_PAR;
+
+scanStatement: SCANF LEFT_PAR ID RIGHT_PAR;
 
 ifStatement: IF '(' expression ')' '{' statement* '}' (ELSE '{' statement* '}')?;
 
@@ -43,9 +46,14 @@ addition_expr: addition_expr (PLUS|MINUS) atom
 atom: INT_CONST
     | ID
     | CHAR_CONST
+    | BOOL_CONST
+    | STRING_CONST
+    | array_access
     | array_literal
     | '(' expression ')'
     ;
+
+array_access : ID '[' expression ']';
 
 array_literal: '[' (INT_CONST (',' INT_CONST)*)? ']';
 
@@ -55,6 +63,7 @@ INT : 'broj';
 CHAR : 'karakter';
 BOOLEAN : 'bulo';
 ARRAY : 'niz';
+STRING : 'niska' ;
 IF : 'ako';
 ELSE : 'inace';
 WHILE : 'dok';
@@ -94,3 +103,5 @@ BLANK_SPACE: [ \u000B\t\r\n\p{White_Space}] -> skip; //preskace razmake
 ID : [a-zA-Z_][a-zA-Z_0-9]*; // ime_asasd8897 (ne sme da pocne sa brojem)
 INT_CONST: [0-9]+; // jedan ili koliko god brojeva
 CHAR_CONST : '\'' [a-zA-Z0-9] '\'' ; //'c' ili '0'
+STRING_CONST : '"' ( ~["\r\n] | '\\' . )* '"'; //string literal (sve osim novog reda i omogucava \" za specijalne karaktere)
+BOOL_CONST: TRUE | FALSE | '0' | '1';
