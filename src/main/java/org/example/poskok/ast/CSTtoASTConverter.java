@@ -83,7 +83,7 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
                 thenStatements.add((Statement) visit(ctx.statement(i)));
             }
         }
-        return new IfStatement(getLocation(ctx.getStart()), condition, thenStatements, elseStatements);
+        return new IfStatement(getLocation(ctx), condition, thenStatements, elseStatements);
     }
 
     @Override
@@ -98,11 +98,11 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
 
     @Override
     public Tree visitForStatement(PoskokParser.ForStatementContext ctx) {
-        Expr initialization = null;
+        Tree initialization = null;
         if (ctx.declaration() != null) {
-            initialization = (Expr) visit(ctx.declaration());
+            initialization = (Tree) visit(ctx.declaration());
         } else if (ctx.assignment_expr() != null) {
-            initialization = (Expr) visit(ctx.assignment_expr());
+            initialization = (Tree) visit(ctx.assignment_expr());
         }
 
         Expr condition = null;
@@ -119,8 +119,7 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
                 .map(stmt -> (Statement) visit(stmt))
                 .toList();
 
-        return new ForStatement(getLocation(ctx.getStart()), initialization, condition, update, body);
-
+        return new ForStatement(getLocation(ctx), initialization, condition, update, body);
 
     }
 
