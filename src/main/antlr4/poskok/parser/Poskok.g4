@@ -40,8 +40,7 @@ logical_expr: relation_expr ((AND | OR | NOT) relation_expr)*;
 
 relation_expr: addition_expr ((GREATER_THAN | LESS_THAN | LESS_EQ | GREATER_EQ | IS_EQUAL | NOT_EQUAL_TO) addition_expr)*;
 
-addition_expr: addition_expr (PLUS|MINUS) atom
-             | atom;
+addition_expr: atom ((PLUS | MINUS) addition_expr)?;
 
 atom: INT_CONST
     | ID
