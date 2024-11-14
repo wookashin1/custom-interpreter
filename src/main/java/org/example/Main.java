@@ -3,19 +3,16 @@ package org.example;
 
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
-import org.antlr.v4.runtime.Lexer;
-import org.antlr.v4.runtime.Token;
 import org.example.poskok.Parser;
 import org.example.poskok.Poskok;
 import org.example.poskok.Scanner;
-import org.example.utils.PrettyPrint;
+import org.example.poskok.ast.ASTPrettyPrinter;
+import org.example.poskok.ast.CSTtoASTConverter;
+import org.example.poskok.ast.StatementList;
 
-import javax.xml.stream.Location;
 import java.io.BufferedReader;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.List;
 
 public class Main {
 
@@ -81,12 +78,12 @@ public class Main {
 
         /* ANTLR error recovers, so lets print it in its error recovered
            form.  */
-        System.out.println("Syntax Tree: " + PrettyPrint.prettyPrintTree(tree, parser.getPoskokParser().getRuleNames()));
+        //System.out.println("Syntax Tree: " + PrettyPrint.prettyPrintTree(tree, parser.getPoskokParser().getRuleNames()));
         if (poskok.hadError()) return;
 
 
-        //var pp = new ASTPrettyPrinter(System.out);
-        //var program = (StatementList) tree.accept(new CSTtoASTConverter());
-        //program.prettyPrint(pp);
+        var pp = new ASTPrettyPrinter(System.out);
+        var program = (StatementList) tree.accept(new CSTtoASTConverter());
+        program.prettyPrint(pp);
     }
 }

@@ -23,9 +23,9 @@ ifStatement: IF '(' expression ')' '{' statement* '}' (ELSE '{' statement* '}')?
 
 whileStatement: WHILE '(' expression ')' '{' statement* '}';
 
-forStatement: FOR '(' (declaration | expression)? ';' logical_expr? ';' declaration? ')' '{' statement* '}';
+forStatement: FOR '(' (declaration | assignment_expr)? ';' logical_expr? ';' expression? ')' '{' statement* '}';
 
-functionStatement: (INT | CHAR | BOOLEAN | ARRAY) ID '(' paramList ')' '{' statement*  (RETURN atom ';')? '}';
+functionStatement: (INT | CHAR | BOOLEAN | ARRAY) ID '(' paramList ')' '{' statement*  (RETURN expression ';')? '}';
 
 paramList: ((INT | CHAR | BOOLEAN | ARRAY)  ID (',' (INT | CHAR | BOOLEAN | ARRAY)  ID)*)?;
 
