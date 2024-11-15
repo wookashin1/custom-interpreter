@@ -18,14 +18,9 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
     @Override
     public Tree visitStart(PoskokParser.StartContext ctx) {
         var stmts = ctx.statement()
-                /* Take all the parsed statements, ... */
                 .stream()
-                /* ... visit them using this visitor, ... */
                 .map(this::visit)
-                /* ... then cast them to statements (because 'start: statement*',
-                   so they can't be anything else), ...  */
                 .map(x -> (Statement) x)
-                /* ... and put them into a list.  */
                 .toList();
         return new StatementList(getLocation(ctx), stmts);
     }
@@ -271,22 +266,16 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
                 .span(getLocation(context.getStop ()));
     }
 
-    /** Returns the location this terminal is in.  */
     private static Location getLocation(TerminalNode term) {
         return getLocation(term.getSymbol());
     }
-    private static Location getLocation(Token token) {
-        /* The token starts at the position ANTLR provides us.  */
-        var start = new Position(token.getLine(), token.getCharPositionInLine());
 
-        /* But it does not provide a convenient way to get where it ends, so we
-           have to calculate it based on length.  */
+    private static Location getLocation(Token token) {
+        var start = new Position(token.getLine(), token.getCharPositionInLine());
         assert !token.getText ().contains ("\n")
                 : "CSTtoASTConverter assumes single-line tokens";
         var length = token.getText ().length ();
         assert length > 0;
-
-        /* And then put it together.  */
         var end = new Position (start.line (), start.column () + length - 1);
         return new Location (start, end);
     }

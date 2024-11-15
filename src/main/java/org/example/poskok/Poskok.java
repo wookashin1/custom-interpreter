@@ -32,8 +32,6 @@ public class Poskok {
     }
 
     public ANTLRErrorListener errorListener() {
-        /* ANTLR reports many kinds of errors, but we're only interested in
-           syntax errors, so lets steal those from BaseErrorListener.  */
         return new BaseErrorListener() {
             @Override
             public void syntaxError(Recognizer<?, ?> recognizer,
@@ -47,7 +45,6 @@ public class Poskok {
     }
 
     public void error(Location location, String message, Object... args) {
-        /* Could be improved to handle end also, later.  */
         var p = location.start();
         System.err.printf ("error: %d:%d: %s\n", p.line(), p.column(),
                 message.formatted(args));

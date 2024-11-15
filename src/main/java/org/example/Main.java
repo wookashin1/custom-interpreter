@@ -29,16 +29,6 @@ public class Main {
     }
 
     private static void runFile(String path) throws IOException {
-
-//        try (BufferedReader reader = new BufferedReader(new FileReader(path))) {
-//            StringBuilder content = new StringBuilder();
-//            String line;
-//            while ((line = reader.readLine()) != null) {
-//                content.append(line).append(System.lineSeparator());
-//            }
-//            run(CharStreams.fromString(content.toString()));
-//        }
-
         run(CharStreams.fromFileName(path));
         if (hadError) System.exit(65);
         if (hadRuntimeError) System.exit(70);
@@ -53,7 +43,6 @@ public class Main {
             String line = reader.readLine();
 
             if (line == null || line.equalsIgnoreCase("exit")) {
-                /* Terminate the possibly EOF line.  */
                 System.out.println();
                 break;
             }
@@ -75,9 +64,6 @@ public class Main {
 
         Parser parser = new Parser(poskok);
         var tree = parser.getSyntaxTree(tokens);
-
-        /* ANTLR error recovers, so lets print it in its error recovered
-           form.  */
         //System.out.println("Syntax Tree: " + PrettyPrint.prettyPrintTree(tree, parser.getPoskokParser().getRuleNames()));
         if (poskok.hadError()) return;
 
