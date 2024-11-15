@@ -13,6 +13,7 @@ import org.example.poskok.ast.StatementList;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.Arrays;
 
 public class Main {
 
@@ -57,8 +58,6 @@ public class Main {
     private static void run(CharStream source) {
         Scanner scanner = new Scanner(poskok);
         var tokens = scanner.getTokens(source);
-
-        if(hadError) return;
         System.out.println(tokens);
         if (poskok.hadError()) return;
 

@@ -166,15 +166,18 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
     @Override
     public Tree visitLogical_expr(PoskokParser.Logical_exprContext ctx) {
         Expr left = (Expr) visit(ctx.relation_expr(0));
-
-        for (TerminalNode notNode : ctx.NOT()) {
-            left = new UnaryExpression(getLocation(notNode.getSymbol()), Operation.NOT, left);
+        if (ctx.NOT(0) != null) {
+            left = new UnaryExpression(getLocation(ctx.NOT(0).getSymbol()), Operation.NOT, left);
         }
 
         for (int i = 1; i < ctx.relation_expr().size(); i++) {
             Expr right = (Expr) visit(ctx.relation_expr(i));
+            if (ctx.NOT(i) != null) {
+                right = new UnaryExpression(getLocation(ctx.NOT(i).getSymbol()), Operation.NOT, right);
+            }
 
-            Operation operation = ctx.AND(i - 1) != null ? Operation.AND : Operation.OR;
+            String operator = ctx.getChild(2 * i - 1).getText();
+            Operation operation = operator.equals("&") ? Operation.AND : Operation.OR;
 
             left = new BinaryExpression(getLocation(ctx), operation, left, right);
         }
