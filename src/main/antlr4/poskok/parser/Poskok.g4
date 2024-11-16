@@ -36,7 +36,7 @@ expression:  assignment_expr
 
 assignment_expr: ID '=' expression;
 
-logical_expr: NOT? relation_expr ((AND | OR) NOT? relation_expr)*; .srege
+logical_expr: NOT? relation_expr ((AND | OR) NOT? relation_expr)*;
 
 relation_expr: addition_expr ((GREATER_THAN | LESS_THAN | LESS_EQ | GREATER_EQ | IS_EQUAL | NOT_EQUAL_TO) addition_expr)*;
 
