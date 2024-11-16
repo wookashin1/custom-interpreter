@@ -3,3 +3,15 @@ ako (a > b){
 }inace {
 	a = b - 5;
 }
+
+dok (a | b){
+	a = b + 1;
+}
+
+broj fun(broj a, broj b){
+	a = b + 5;
+}
+
+za (broj i = 0; i < 10; i = i + 1){
+	a = a + 2;
+}

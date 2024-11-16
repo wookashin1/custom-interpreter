@@ -36,7 +36,11 @@ expression:  assignment_expr
 
 assignment_expr: ID '=' expression;
 
-logical_expr: NOT? relation_expr ((AND | OR) NOT? relation_expr)*;
+logical_expr: and_expr (OR and_expr)*;
+
+and_expr: not_expr (AND not_expr)*;
+
+not_expr: NOT? relation_expr;
 
 relation_expr: addition_expr ((GREATER_THAN | LESS_THAN | LESS_EQ | GREATER_EQ | IS_EQUAL | NOT_EQUAL_TO) addition_expr)*;
 
@@ -99,8 +103,8 @@ RIGHT_SQUARD_BRACKET: ']';
 BLANK_SPACE: [ \u000B\t\r\n\p{White_Space}] -> skip; //preskace razmake
 
 //identifikatori i konstante
+BOOL_CONST: TRUE | FALSE;
 ID : [a-zA-Z_][a-zA-Z_0-9]*; // ime_asasd8897 (ne sme da pocne sa brojem)
 INT_CONST: [0-9]+; // jedan ili koliko god brojeva
 CHAR_CONST : '\'' [a-zA-Z0-9] '\'' ; //'c' ili '0'
 STRING_CONST : '"' ( ~["\r\n] | '\\' . )* '"'; //string literal (sve osim novog reda i omogucava \" za specijalne karaktere)
-BOOL_CONST: TRUE | FALSE | '0' | '1';

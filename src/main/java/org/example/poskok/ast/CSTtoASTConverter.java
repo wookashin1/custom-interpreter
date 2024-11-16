@@ -121,10 +121,8 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
     @Override
     public Tree visitFunctionStatement(PoskokParser.FunctionStatementContext ctx) {
         String name = ctx.ID().getText();
-        List<String> parameters = ctx.paramList().ID()
-                .stream()
-                .map(ParseTree::getText)
-                .toList();
+
+        ParamsList parameters = (ParamsList) visitParamList(ctx.paramList());
         List<Statement> body = ctx.statement()
                 .stream()
                 .map(stmt -> (Statement) visit(stmt))
@@ -138,7 +136,7 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
         List<Parameter> parameters = new ArrayList<>();
 
         for (int i = 0; i < ctx.ID().size(); i++) {
-            String type = ctx.getChild(2 * i).getText();
+            String type = ctx.getChild(3 * i).getText();
             String name = ctx.ID(i).getText();
             parameters.add(new Parameter(type, name));
         }
@@ -165,24 +163,34 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
 
     @Override
     public Tree visitLogical_expr(PoskokParser.Logical_exprContext ctx) {
-        Expr left = (Expr) visit(ctx.relation_expr(0));
-        if (ctx.NOT(0) != null) {
-            left = new UnaryExpression(getLocation(ctx.NOT(0).getSymbol()), Operation.NOT, left);
-        }
-
-        for (int i = 1; i < ctx.relation_expr().size(); i++) {
-            Expr right = (Expr) visit(ctx.relation_expr(i));
-            if (ctx.NOT(i) != null) {
-                right = new UnaryExpression(getLocation(ctx.NOT(i).getSymbol()), Operation.NOT, right);
-            }
-
-            String operator = ctx.getChild(2 * i - 1).getText();
-            Operation operation = operator.equals("&") ? Operation.AND : Operation.OR;
-
-            left = new BinaryExpression(getLocation(ctx), operation, left, right);
+        Expr left = (Expr) visit(ctx.and_expr(0));
+        for (int i = 1; i < ctx.and_expr().size(); i++) {
+            Expr right = (Expr) visit(ctx.and_expr(i));
+            left = new BinaryExpression(getLocation(ctx), Operation.OR, left, right);
         }
 
         return left;
+    }
+
+    @Override
+    public Tree visitAnd_expr(PoskokParser.And_exprContext ctx) {
+        Expr left = (Expr) visit(ctx.not_expr(0));
+
+        for (int i = 1; i < ctx.not_expr().size(); i++) {
+            Expr right = (Expr) visit(ctx.not_expr(i));
+            left = new BinaryExpression(getLocation(ctx), Operation.AND, left, right);
+        }
+
+        return left;
+    }
+
+    @Override
+    public Tree visitNot_expr(PoskokParser.Not_exprContext ctx) {
+        Expr e = (Expr) visit(ctx.relation_expr());
+        if (ctx.NOT() != null) {
+            e =  new UnaryExpression(getLocation(ctx.NOT().getSymbol()), Operation.NOT, e);
+        }
+        return e;
     }
 
     @Override
@@ -215,8 +223,8 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
             return visit(ctx.atom());
         }
 
-        Expr left = (Expr) visit(ctx.addition_expr());
-        Expr right = (Expr) visit(ctx.atom());
+        Expr right = (Expr) visit(ctx.addition_expr());
+        Expr left = (Expr) visit(ctx.atom());
         Operation operation = ctx.PLUS() != null ? Operation.ADD : Operation.SUB;
 
         return new BinaryExpression(getLocation(ctx), operation, left, right);

@@ -1,20 +1,17 @@
 package org.example.poskok.ast.statements;
 
-import org.example.poskok.ast.ASTPrettyPrinter;
-import org.example.poskok.ast.Expr;
-import org.example.poskok.ast.Location;
-import org.example.poskok.ast.Statement;
+import org.example.poskok.ast.*;
 
 import java.util.List;
 
 public class FunctionStatement extends Statement {
 
     private String name;
-    private List<String> parameters;
+    private ParamsList parameters;
     private List<Statement> body;
     private Expr returnValue;
 
-    public FunctionStatement(Location location, String name, List<String> parameters, List<Statement> body, Expr returnValue) {
+    public FunctionStatement(Location location, String name, ParamsList parameters, List<Statement> body, Expr returnValue) {
         super(location);
         this.name = name;
         this.parameters = parameters;
@@ -25,7 +22,7 @@ public class FunctionStatement extends Statement {
     @Override
     public void prettyPrint(ASTPrettyPrinter pp) {
         pp.node("function %s".formatted(name), () -> {
-            pp.node("parameters", () -> parameters.forEach(param -> pp.terminal(param)));
+            pp.node("parameters", () -> parameters.prettyPrint(pp));
             pp.node("body", () -> body.forEach(stmt -> stmt.prettyPrint(pp)));
             if (returnValue != null) {
                 pp.node("return", () -> returnValue.prettyPrint(pp));
