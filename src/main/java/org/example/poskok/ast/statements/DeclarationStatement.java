@@ -1,27 +1,19 @@
 package org.example.poskok.ast.statements;
 
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
-import org.example.poskok.ast.ASTPrettyPrinter;
-import org.example.poskok.ast.Expr;
-import org.example.poskok.ast.Location;
-import org.example.poskok.ast.Statement;
+import org.example.poskok.ast.*;
 
-@Getter
-@Setter
-@EqualsAndHashCode(callSuper=true)
-public class DeclarationStatement extends Statement {
 
-    private String type;
+public sealed class DeclarationStatement extends Statement permits FunctionStatement{
+
+    private Type type;
     private String name;
     private Expr value;
 
-    public DeclarationStatement(Location location, String type, String name, Expr value) {
+    public DeclarationStatement(Location location, String name, Expr value, Type type) {
         super(location);
-        this.type = type;
         this.name = name;
         this.value = value;
+        this.type = type;
     }
 
     @Override
@@ -33,5 +25,29 @@ public class DeclarationStatement extends Statement {
                 pp.terminal("no initial value");
             }
         });
+    }
+
+    public Type getType() {
+        return type;
+    }
+
+    public void setType(Type type) {
+        this.type = type;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Expr getValue() {
+        return value;
+    }
+
+    public void setValue(Expr value) {
+        this.value = value;
     }
 }

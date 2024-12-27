@@ -1,14 +1,9 @@
 package org.example.poskok.ast.expressions;
 
-import lombok.Getter;
-import org.example.poskok.ast.ASTPrettyPrinter;
-import org.example.poskok.ast.Expr;
-import org.example.poskok.ast.Location;
-import org.example.poskok.ast.Operation;
+import org.example.poskok.ast.*;
 
 import java.util.Objects;
 
-@Getter
 public class BoolLiteralExpression extends Expr {
 
     private final boolean value;
@@ -16,6 +11,11 @@ public class BoolLiteralExpression extends Expr {
     public BoolLiteralExpression(Location location, boolean value) {
         super(location, Operation.VALUE);
         this.value = value;
+    }
+
+    @Override
+    public void inferType() {
+        setResultType(new BoolType());
     }
 
     @Override

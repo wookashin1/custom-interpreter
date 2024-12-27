@@ -1,6 +1,8 @@
 package org.example.poskok.ast;
 
+
 import java.util.List;
+
 
 public class StatementList extends Tree{
 
@@ -8,6 +10,10 @@ public class StatementList extends Tree{
 
     public StatementList(Location location) {
         super(location);
+    }
+
+    public List<Statement> getStatements() {
+        return statements;
     }
 
     public StatementList(Location location, List<Statement> statements) {
@@ -18,6 +24,5 @@ public class StatementList extends Tree{
     @Override
     public void prettyPrint(ASTPrettyPrinter pp) {
         pp.node("statements", () -> statements.forEach (x -> x.prettyPrint(pp)));
-
     }
 }

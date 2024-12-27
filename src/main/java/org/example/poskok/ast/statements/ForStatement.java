@@ -34,4 +34,20 @@ public class ForStatement extends Statement {
             pp.node("body", () -> body.forEach(stmt -> stmt.prettyPrint(pp)));
         });
     }
+
+    public Tree getInitialization() {
+        return initialization;
+    }
+
+    public Expr getCondition() {
+        return condition;
+    }
+
+    public Expr getUpdate() {
+        return update;
+    }
+
+    public List<Statement> getBody() {
+        return body;
+    }
 }

@@ -1,23 +1,32 @@
 package org.example.poskok.ast.expressions;
 
-import lombok.Getter;
-import org.example.poskok.ast.ASTPrettyPrinter;
-import org.example.poskok.ast.Expr;
-import org.example.poskok.ast.Location;
-import org.example.poskok.ast.Operation;
+import org.example.poskok.ast.*;
 
-@Getter
+
 public class VariableExpression extends Expr {
 
     private String name;
+    private Type variableType;
 
-    public VariableExpression(Location location, String varName) {
+    public VariableExpression(Location location, String varName, Type varType) {
         super(location, Operation.VALUE);
         this.name = varName;
+        this.variableType = varType;
     }
 
     public String getName() {
         return name;
+    }
+
+    public Type getVariableType() {
+        return variableType;
+    }
+
+    @Override
+    public void inferType() {
+        if (getResultType() == null) {
+            throw new RuntimeException("Type information missing for variable '%s'.");
+        }
     }
 
     @Override

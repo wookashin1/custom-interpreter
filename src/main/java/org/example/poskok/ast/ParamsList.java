@@ -1,10 +1,9 @@
 package org.example.poskok.ast;
 
-import lombok.Getter;
 
 import java.util.List;
 
-@Getter
+
 public class ParamsList extends Tree{
 
     private final List<Parameter> parameters;
@@ -23,4 +22,7 @@ public class ParamsList extends Tree{
         });
     }
 
+    public List<Parameter> getParameters() {
+        return parameters;
+    }
 }

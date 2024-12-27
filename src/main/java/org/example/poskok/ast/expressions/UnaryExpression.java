@@ -1,15 +1,10 @@
 package org.example.poskok.ast.expressions;
 
-import lombok.Getter;
-import org.example.poskok.ast.ASTPrettyPrinter;
-import org.example.poskok.ast.Expr;
-import org.example.poskok.ast.Location;
-import org.example.poskok.ast.Operation;
+import org.example.poskok.ast.*;
 
 
-@Getter
 public class UnaryExpression extends Expr {
-    private final Expr expression;
+    private Expr expression;
 
 
     public UnaryExpression(Location location, Operation operation, Expr expression) {
@@ -18,8 +13,30 @@ public class UnaryExpression extends Expr {
     }
 
     @Override
+    public void inferType() {
+        expression.inferType();
+
+        if (getOperation() == Operation.NOT) {
+            if (!(expression.getResultType() instanceof BoolType)) {
+                throw new RuntimeException("Unary 'NOT' operation requires a boolean operand, but found '%s'.");
+            }
+            setResultType(new BoolType());
+        }
+    }
+
+
+    @Override
     public void prettyPrint(ASTPrettyPrinter pp) {
         pp.node("unary_expr (" + this.getOperation().symbol + ")", () -> {
             expression.prettyPrint(pp);
         });    }
+
+
+    public Expr getExpression() {
+        return expression;
+    }
+
+    public void setExpression(Expr expression) {
+        this.expression = expression;
+    }
 }

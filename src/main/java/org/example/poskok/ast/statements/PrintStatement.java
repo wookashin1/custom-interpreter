@@ -1,9 +1,6 @@
 package org.example.poskok.ast.statements;
 
 
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
 import org.example.poskok.ast.ASTPrettyPrinter;
 import org.example.poskok.ast.Expr;
 import org.example.poskok.ast.Location;
@@ -11,9 +8,7 @@ import org.example.poskok.ast.Statement;
 
 import java.util.List;
 
-@Getter
-@Setter
-@EqualsAndHashCode(callSuper=true)
+
 public class PrintStatement extends Statement {
     private List<Expr> args;
 
@@ -30,5 +25,11 @@ public class PrintStatement extends Statement {
                 });
     }
 
+    public List<Expr> getArgs() {
+        return args;
+    }
 
+    public void setArgs(List<Expr> args) {
+        this.args = args;
+    }
 }

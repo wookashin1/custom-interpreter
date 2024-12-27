@@ -1,6 +1,5 @@
 package org.example.poskok;
 
-import lombok.Getter;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Lexer;
 import poskok.parser.PoskokLexer;

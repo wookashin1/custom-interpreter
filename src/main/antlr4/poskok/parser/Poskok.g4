@@ -11,28 +11,32 @@ statement: declaration SEMICOLON
          | whileStatement
          | ifStatement
          | functionStatement
+         | returnStmt
          ;
 
-declaration: (INT | CHAR | BOOLEAN | ARRAY | STRING) ID (ASSIGN expression)?;
+declaration: type ID (ASSIGN expression)?;
 
 printStatement: PRINTF LEFT_PAR expression* RIGHT_PAR;
 
 scanStatement: SCANF LEFT_PAR ID RIGHT_PAR;
 
-ifStatement: IF '(' expression ')' '{' statement* '}' (ELSE '{' statement* '}')?;
+ifStatement: IF '(' expression ')' block (ELSE block)?;
 
-whileStatement: WHILE '(' expression ')' '{' statement* '}';
+whileStatement: WHILE '(' expression ')' block;
 
-forStatement: FOR '(' (declaration | assignment_expr)? ';' logical_expr? ';' expression? ')' '{' statement* '}';
+forStatement: FOR '(' (declaration | assignment_expr)? ';' logical_expr? ';' expression? ')' block;
 
-functionStatement: (INT | CHAR | BOOLEAN | ARRAY) ID '(' paramList ')' '{' statement*  (RETURN expression ';')? '}';
+functionStatement: type ID '(' paramList ')' (body = block | ';');
 
-paramList: ((INT | CHAR | BOOLEAN | ARRAY)  ID (',' (INT | CHAR | BOOLEAN | ARRAY)  ID)*)?;
+functionCallExpression: ID '(' (expression (COMMA expression)*)? ')';
 
+paramList: (type  ID (',' type  ID)*)?;
 
+returnStmt: RETURN expression?;
 
-expression:  assignment_expr
-           | logical_expr;
+expression: assignment_expr
+           | logical_expr
+           ;
 
 assignment_expr: ID '=' expression;
 
@@ -54,12 +58,22 @@ atom: INT_CONST
     | array_access
     | array_literal
     | '(' expression ')'
+    | functionCallExpression
     ;
 
 array_access : ID '[' expression ']';
 
-array_literal: '[' (INT_CONST (',' INT_CONST)*)? ']';
+array_literal: '[' expression (',' expression)* ']';
+block: '{' statement* '}';
 
+type
+    : INT    #IntType
+    | CHAR   #CharType
+    | BOOLEAN #BooleanType
+    | ARRAY '[' type ']' #ArrayType
+    | VOID   #VoidType
+    | STRING #StringType
+    ;
 
 //leksicka pravila
 INT : 'broj';

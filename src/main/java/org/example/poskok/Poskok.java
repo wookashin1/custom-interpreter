@@ -1,18 +1,15 @@
 package org.example.poskok;
 
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.Setter;
-import org.antlr.v4.runtime.*;
-import org.example.poskok.ast.Location;
-import org.example.poskok.ast.Position;
 
-@Getter
+import org.antlr.v4.runtime.*;
+import org.example.poskok.ast.*;
+
+import java.util.HashMap;
+import java.util.Map;
+
 public class Poskok {
     //vodi racuna o greskama i ispisuje ih
-    @Getter(AccessLevel.NONE)
     private boolean hadError = false;
-    @Getter(AccessLevel.NONE)
     private boolean hadRuntimeError = false;
 
     public void setHadError(boolean hadError) {
@@ -50,4 +47,41 @@ public class Poskok {
                 message.formatted(args));
         setHadError(true);
     }
+
+
+    /* Type handling.  */
+    private final NumberType numberType = new NumberType();
+    private final VoidType voidType = new VoidType();
+    private final BoolType boolType = new BoolType();
+    private final CharType charType = new CharType();
+    private final StringType stringType = new StringType();
+    private final ArrayType arrayType = new ArrayType(new NumberType());
+
+
+    public Type getNumberType() {
+        return new NumberType();
+    }
+
+    public Type getStringType() {
+        return new StringType();
+    }
+
+    public Type getBoolType() {
+        return new BoolType();
+    }
+
+    public Type getCharType() {
+        return new CharType();
+    }
+
+    public VoidType getVoidType() {
+        return voidType;
+    }
+
+    private final Map<Type, ArrayType> arrayTypes = new HashMap<>();
+
+    public ArrayType arrayType(Type elementType) {
+        return arrayTypes.computeIfAbsent(elementType, ArrayType::new);
+    }
+
 }

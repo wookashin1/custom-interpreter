@@ -1,11 +1,13 @@
 package org.example.poskok.ast.statements;
 
+
 import org.example.poskok.ast.ASTPrettyPrinter;
 import org.example.poskok.ast.Expr;
 import org.example.poskok.ast.Location;
 import org.example.poskok.ast.Statement;
 
 import java.util.List;
+
 
 public class IfStatement extends Statement {
 
@@ -29,5 +31,29 @@ public class IfStatement extends Statement {
                 pp.node("else", () -> elseStatements.forEach(stmt -> stmt.prettyPrint(pp)));
             }
         });
+    }
+
+    public Expr getCondition() {
+        return condition;
+    }
+
+    public void setCondition(Expr condition) {
+        this.condition = condition;
+    }
+
+    public List<Statement> getThenStatements() {
+        return thenStatements;
+    }
+
+    public void setThenStatements(List<Statement> thenStatements) {
+        this.thenStatements = thenStatements;
+    }
+
+    public List<Statement> getElseStatements() {
+        return elseStatements;
+    }
+
+    public void setElseStatements(List<Statement> elseStatements) {
+        this.elseStatements = elseStatements;
     }
 }

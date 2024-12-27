@@ -6,6 +6,7 @@ import org.antlr.v4.runtime.CharStreams;
 import org.example.poskok.Parser;
 import org.example.poskok.Poskok;
 import org.example.poskok.Scanner;
+import org.example.poskok.Typecheck;
 import org.example.poskok.ast.ASTPrettyPrinter;
 import org.example.poskok.ast.CSTtoASTConverter;
 import org.example.poskok.ast.StatementList;
@@ -18,6 +19,8 @@ import java.util.Arrays;
 public class Main {
 
     private static final Poskok poskok = new Poskok();
+
+    private static final CSTtoASTConverter treeProcessor = new CSTtoASTConverter(poskok);
     static boolean hadError = false;
     static boolean hadRuntimeError = false;
 
@@ -68,7 +71,22 @@ public class Main {
 
 
         var pp = new ASTPrettyPrinter(System.out);
-        var program = (StatementList) tree.accept(new CSTtoASTConverter());
+        var program = (StatementList) tree.accept(treeProcessor);
+        if (poskok.hadError()) {
+            System.err.println("Errors encountered. AST printing aborted.");
+            return;
+        }
         program.prettyPrint(pp);
+        if (poskok.hadError()) return;
+
+        //typecheck...
+        new Typecheck(poskok).typecheck(program);
+        System.out.println("tAST:");
+        if (poskok.hadError()) {
+            System.err.println("Errors encountered. tAST printing aborted.");
+            return;
+        }
+        program.prettyPrint(pp);
+        if (poskok.hadError()) return;
     }
 }

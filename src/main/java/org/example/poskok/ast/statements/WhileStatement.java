@@ -1,12 +1,12 @@
 package org.example.poskok.ast.statements;
 
+
 import org.example.poskok.ast.ASTPrettyPrinter;
 import org.example.poskok.ast.Expr;
 import org.example.poskok.ast.Location;
 import org.example.poskok.ast.Statement;
 
 import java.util.List;
-
 
 public class WhileStatement extends Statement {
 
@@ -25,5 +25,22 @@ public class WhileStatement extends Statement {
             condition.prettyPrint(pp);
             body.forEach(stmt -> stmt.prettyPrint(pp));
         });
+    }
+
+
+    public Expr getCondition() {
+        return condition;
+    }
+
+    public void setCondition(Expr condition) {
+        this.condition = condition;
+    }
+
+    public List<Statement> getBody() {
+        return body;
+    }
+
+    public void setBody(List<Statement> body) {
+        this.body = body;
     }
 }

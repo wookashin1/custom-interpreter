@@ -1,20 +1,20 @@
 package org.example.poskok.ast.expressions;
 
-import lombok.Getter;
-import org.example.poskok.ast.ASTPrettyPrinter;
-import org.example.poskok.ast.Expr;
-import org.example.poskok.ast.Location;
-import org.example.poskok.ast.Operation;
+import org.example.poskok.ast.*;
 
 import java.util.Objects;
 
-@Getter
 public class CharLiteralExpression extends Expr {
     private final char value;
 
     public CharLiteralExpression(Location location, char value) {
         super(location, Operation.VALUE);
         this.value = value;
+    }
+
+    @Override
+    public void inferType() {
+        setResultType(new CharType());
     }
 
     @Override
