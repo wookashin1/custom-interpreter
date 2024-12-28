@@ -21,11 +21,6 @@ public class FunctionCallExpression extends Expr {
     private Type returnType;
 
     @Override
-    public void inferType() {
-
-    }
-
-    @Override
     public void prettyPrint(ASTPrettyPrinter pp) {
         pp.node(
                 "FunctionCall",

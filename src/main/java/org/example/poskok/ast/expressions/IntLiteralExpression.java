@@ -13,10 +13,6 @@ public class IntLiteralExpression extends Expr {
         this.value = value;
     }
 
-    @Override
-    public void inferType() {
-        setResultType(new NumberType());
-    }
 
     @Override
     public void prettyPrint(ASTPrettyPrinter pp) {

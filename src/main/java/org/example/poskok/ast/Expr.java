@@ -26,5 +26,4 @@ public abstract class Expr extends Tree{
         this.operation = operation;
     }
 
-    public abstract void inferType();
 }

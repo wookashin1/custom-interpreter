@@ -20,23 +20,6 @@ public class ArrayAccessExpression extends Expr {
             index.prettyPrint(pp);
         });    }
 
-    @Override
-    public void inferType() {
-        array.inferType();
-        index.inferType();
-
-        if (!(array.getResultType() instanceof ArrayType)) {
-            throw new RuntimeException("Cannot access non-array type '%s'.");
-        }
-
-        if (!(index.getResultType() instanceof NumberType)) {
-            throw new RuntimeException("Array index must be of type 'int', but found '%s'.");
-        }
-
-        // Rezultantni tip je tip elemenata niza
-        setResultType(((ArrayType) array.getResultType()).getElementType());
-    }
-
     public VariableExpression getArray() {
         return array;
     }

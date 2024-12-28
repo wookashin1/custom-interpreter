@@ -22,33 +22,6 @@ public class BinaryExpression extends Expr {
         });
     }
 
-    @Override
-    public void inferType() {
-        // Provera tipova levog i desnog operanda
-        left.inferType();
-        right.inferType();
-
-        // Provera kompatibilnosti operanada
-        if (!left.getResultType().equals(right.getResultType())) {
-            throw new RuntimeException(
-                    "Type mismatch in binary operation '%s': left operand is '%s', right operand is '%s'.");
-        }
-
-
-        if (getOperation() == Operation.ADD || getOperation() == Operation.SUB) {
-            if (!(left.getResultType() instanceof NumberType)) {
-                throw new RuntimeException("Type mismatch in binary operation '%s': left operand is '%s', right operand is '%s'."
-                );
-            }
-            setResultType(left.getResultType());
-        } else if (getOperation() == Operation.GREATER_THAN || getOperation() == Operation.LESS_THAN ||
-                getOperation() == Operation.ASSIGN || getOperation() == Operation.NOT_EQUAL_TO) {
-            setResultType(new BoolType());
-        } else {
-            throw new RuntimeException("Unknown binary operation: '%s'.");
-        }
-    }
-
     public Expr getLeft() {
         return left;
     }

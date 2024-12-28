@@ -18,11 +18,6 @@ public class ArrayLiteralExpression extends Expr {
         pp.node("array", () -> values.forEach(x -> pp.terminal(Objects.toString(x))));
     }
 
-    @Override
-    public void inferType() {
-        // Uvek postavljamo tip niza na `ArrayType(IntType)`
-        setResultType(new ArrayType(new NumberType()));
-    }
 
     public List<Expr> getValues() {
         return values;

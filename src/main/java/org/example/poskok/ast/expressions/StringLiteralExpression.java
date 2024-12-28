@@ -14,11 +14,6 @@ public class StringLiteralExpression extends Expr {
     }
 
     @Override
-    public void inferType() {
-        setResultType(new StringType());
-    }
-
-    @Override
     public void prettyPrint(ASTPrettyPrinter pp) {
         pp.node("string", () -> pp.terminal(Objects.toString(value)));
     }

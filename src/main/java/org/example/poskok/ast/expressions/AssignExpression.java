@@ -17,19 +17,6 @@ public class AssignExpression extends Expr {
     }
 
     @Override
-    public void inferType() {
-        variable.inferType();
-        value.inferType();
-
-        if (!variable.getResultType().equals(value.getResultType())) {
-            throw new RuntimeException("Type mismatch in assignment:" +
-                    " variable '%s' is of type '%s', but assigned value is of type '%s'.");
-        }
-
-        setResultType(variable.getResultType());
-    }
-
-    @Override
     public void prettyPrint(ASTPrettyPrinter pp) {
         pp.node("assign", () -> {
             variable.prettyPrint(pp);

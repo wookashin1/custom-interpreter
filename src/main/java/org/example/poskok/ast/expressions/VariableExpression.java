@@ -22,12 +22,6 @@ public class VariableExpression extends Expr {
         return variableType;
     }
 
-    @Override
-    public void inferType() {
-        if (getResultType() == null) {
-            throw new RuntimeException("Type information missing for variable '%s'.");
-        }
-    }
 
     @Override
     public void prettyPrint(ASTPrettyPrinter pp) {

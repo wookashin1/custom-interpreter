@@ -12,10 +12,6 @@ public class CharLiteralExpression extends Expr {
         this.value = value;
     }
 
-    @Override
-    public void inferType() {
-        setResultType(new CharType());
-    }
 
     @Override
     public void prettyPrint(ASTPrettyPrinter pp) {

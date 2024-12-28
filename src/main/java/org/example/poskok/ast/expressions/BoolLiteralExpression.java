@@ -14,11 +14,6 @@ public class BoolLiteralExpression extends Expr {
     }
 
     @Override
-    public void inferType() {
-        setResultType(new BoolType());
-    }
-
-    @Override
     public void prettyPrint(ASTPrettyPrinter pp) {
         pp.node("bool", () -> pp.terminal(Objects.toString(value)));
     }

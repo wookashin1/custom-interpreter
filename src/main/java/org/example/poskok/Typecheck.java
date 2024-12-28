@@ -82,7 +82,9 @@ public class Typecheck {
                                 arrayType.getElementType().userReadableName());
                     }
                 } else {
-                    if (!(newValue.getResultType().equals(declarationStatement.getType()))) {
+                    if (!newValue.getResultType().isCompatibleWIth(declarationStatement.getType())) {
+                        System.out.println("Expected: " + declarationStatement.getType());
+                        System.out.println("Found: " + newValue.getResultType());
                         p.error(declarationStatement.getLocation(),
                                 "Type mismatch in declaration. Expected: '%s', but found: '%s'.",
                                 declarationStatement.getType().userReadableName(),
