@@ -1,0 +1,9 @@
+broj funkcija(broj a, broj b){
+    vrati a + b;
+}
+
+broj a = 5;
+
+broj b = 8;
+
+broj c = funkcija(a, b);

@@ -1,0 +1,17 @@
+broj a = 5;
+
+broj fun1(){
+    broj c = 3;
+    ispisi(a);
+    vrati c;
+}
+
+broj fun2(){
+    broj b = 4;
+    ispisi(a);
+    vrati b;
+}
+
+broj f = fun2();
+
+broj h = fun1();

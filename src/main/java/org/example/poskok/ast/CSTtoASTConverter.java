@@ -260,27 +260,24 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
         //trazimo deklaraciju fje sa lookup
         var declaration = lookup(location, functionName);
 
-
         if (declaration.isEmpty() || !(declaration.get() instanceof FunctionStatement function)) {
             p.error(location, "Function '%s' is not defined or is not callable.", functionName);
             return new FunctionCallExpression(location, functionName, List.of());
         }
 
-        //ako funkcija postoji:
-        List<Expr> args = ctx.expression() == null
-                ? List.of()
-                : ctx.expression().stream()
+//        //ako funkcija postoji:
+//        List<Expr> args = ctx.expression() == null
+//                ? List.of()
+//                : ctx.expression().stream()
+//                .map(this::visit)
+//                .map(x -> (Expr) x)
+//                .toList();
+
+        var args = ctx.expression()
+                .stream()
                 .map(this::visit)
                 .map(x -> (Expr) x)
-                .toList();
-
-
-        //proveravamo broj argumenata
-        if (function.getParameters().getParameters().size() != args.size()) {
-            p.error(location,
-                    "Function '%s' expects %d arguments, but %d were provided.",
-                    functionName, function.getParameters().getParameters().size(), args.size());
-        }
+                .collect(Collectors.toCollection(ArrayList::new));
 
         return new FunctionCallExpression(location, functionName, args);
     }
@@ -303,8 +300,6 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
 
     @Override
     public Tree visitReturnStmt(PoskokParser.ReturnStmtContext ctx) {
-        System.out.println("Visiting returnStmt: " + ctx.getText());
-        System.out.println("Expression in returnStmt: " + ctx.expression());
         Expr returnValue = ctx.expression() != null ? (Expr) visit(ctx.expression()) : null;
         return new ReturnStatement(getLocation(ctx), returnValue);
     }
