@@ -76,7 +76,7 @@ public class Main {
             System.err.println("Errors encountered. AST printing aborted.");
             return;
         }
-        program.prettyPrint(pp);
+        //program.prettyPrint(pp);
         if (poskok.hadError()) return;
 
         //typecheck...

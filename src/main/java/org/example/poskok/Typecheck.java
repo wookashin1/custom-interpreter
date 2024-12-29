@@ -29,9 +29,10 @@ public class Typecheck {
                 Tree initialization = forStatement.getInitialization();
                 if (initialization instanceof DeclarationStatement declaration) {
                     typecheck(declaration);
-                } else if (initialization instanceof ExprStatement expression) {
+                } else if (initialization instanceof AssignExpression expression) {
                     typecheck(expression);
                 } else if (initialization != null) {
+                    System.out.println(initialization.getClass());
                     p.error(forStatement.getLocation(),
                             "Invalid initialization statement in for loop");
                 }
@@ -65,35 +66,36 @@ public class Typecheck {
                     currentFunction = functionStatement;
 
                     if (functionStatement.getBody() != null) {
-                        typecheck((StatementList) functionStatement.getBody());
+                        functionStatement.getBody().forEach(this::typecheck);
                     }
                 } finally {
                     currentFunction = oldFunctionStatement;
                 }
             }
             case DeclarationStatement declarationStatement ->{
-                var newValue = typecheck(declarationStatement.getValue());
 
-                if (newValue.getResultType() instanceof ArrayType arrayType) {
-                    if (!arrayType.getElementType().equals(declarationStatement.getType())) {
-                        p.error(declarationStatement.getLocation(),
-                                "Type mismatch in array declaration. Expected: '%s', but found: '%s'.",
-                                declarationStatement.getType().userReadableName(),
-                                arrayType.getElementType().userReadableName());
+                if (declarationStatement.getValue() != null) {
+                    var newValue = typecheck(declarationStatement.getValue());
+
+                    if (newValue.getResultType() instanceof ArrayType arrayType) {
+                        if (!arrayType.getElementType().equals(declarationStatement.getType())) {
+                            p.error(declarationStatement.getLocation(),
+                                    "Type mismatch in array declaration. Expected: '%s', but found: '%s'.",
+                                    declarationStatement.getType().userReadableName(),
+                                    arrayType.getElementType().userReadableName());
+                        }
+                    } else {
+                        if (!newValue.getResultType().isCompatibleWIth(declarationStatement.getType())) {
+                            p.error(declarationStatement.getLocation(),
+                                    "Type mismatch in declaration. Expected: '%s', but found: '%s'.",
+                                    declarationStatement.getType().userReadableName(),
+                                    newValue.getResultType().userReadableName());
+                        }
                     }
-                } else {
-                    if (!newValue.getResultType().isCompatibleWIth(declarationStatement.getType())) {
-                        System.out.println("Expected: " + declarationStatement.getType());
-                        System.out.println("Found: " + newValue.getResultType());
-                        p.error(declarationStatement.getLocation(),
-                                "Type mismatch in declaration. Expected: '%s', but found: '%s'.",
-                                declarationStatement.getType().userReadableName(),
-                                newValue.getResultType().userReadableName());
-                    }
+
+                    declarationStatement.setValue(newValue);
+                    declarationStatement.setType(newValue.getResultType());
                 }
-
-                declarationStatement.setValue(newValue);
-                declarationStatement.setType(newValue.getResultType());
             }
             case IfStatement ifStatement ->{
 
@@ -153,7 +155,7 @@ public class Typecheck {
             }
             case WhileStatement whileStatement ->{
                 //condition mora biti bool
-                Expr condition = whileStatement.getCondition();
+                Expr condition = typecheck(whileStatement.getCondition());
                 if (!(condition.getResultType() instanceof BoolType)) {
                     p.error(whileStatement.getCondition().getLocation(),
                             "if statement condition must be of type 'boolean', but found: %s",
@@ -180,42 +182,42 @@ public class Typecheck {
             case ArrayAccessExpression arrayAccessExpression -> {
 
                 //niz mora biti array type
-                VariableExpression array = arrayAccessExpression.getArray();
+                VariableExpression array = arrayAccessExpression.getArrayName();
+                typecheck(array);
                 if (!(array.getResultType() instanceof ArrayType)) {
                     p.error(arrayAccessExpression.getLocation(),
                             "Accessed variable must be of type 'array', but found: %s",
                             array.getResultType().userReadableName());
                 }
-                arrayAccessExpression.setArray(array);
 
                 //index mora biti broj
                 Expr index = arrayAccessExpression.getIndex();
+                typecheck(index);
                 if (!(index.getResultType() instanceof NumberType)) {
                     p.error(index.getLocation(),
                             "Array index must be of type 'number', but found: %s",
                             index.getResultType().userReadableName());
                 }
-                arrayAccessExpression.setIndex(index);
 
                 arrayAccessExpression.setResultType(((ArrayType) array.getResultType()).getElementType());
             }
             case ArrayLiteralExpression arrayLiteralExpression -> {
-                List<Expr> mutableValues = new ArrayList<>(arrayLiteralExpression.getValues());
+                List<Expr> values = new ArrayList<>(arrayLiteralExpression.getValues());
 
                 // Proveravamo i typecheckujemo sve elemente niza
-                mutableValues.replaceAll(this::typecheck);
+                values.replaceAll(this::typecheck);
 
-                // Ako je niz prazan, prijavljujemo grešku
-                if (mutableValues.isEmpty()) {
-                    p.error(arrayLiteralExpression.getLocation(), "Array cannot be empty.");
+                // Ako je niz prazan, eh, neka bude broj. stagod.
+                if (values.isEmpty()) {
+                    arrayLiteralExpression.setResultType(p.arrayOfTypes(p.getNumberType()));
                     return arrayLiteralExpression;
                 }
 
                 // Određujemo očekivani tip na osnovu prvog elementa
-                Type expectedType = mutableValues.getFirst().getResultType();
+                Type expectedType = values.getFirst().getResultType();
 
                 // Proveravamo da li svi elementi imaju isti tip koristeći `instanceof`
-                for (Expr value : mutableValues) {
+                for (Expr value : values) {
                     if (!expectedType.getClass().isInstance(value.getResultType())) {
                         p.error(value.getLocation(),
                                 "Array contains mixed types. Expected: '%s', but found: '%s'.",
@@ -225,35 +227,36 @@ public class Typecheck {
                 }
 
                 // Postavljamo tip niza
-                arrayLiteralExpression.setResultType(new ArrayType(expectedType));
+                arrayLiteralExpression.setResultType(p.arrayOfTypes(expectedType));
                 return arrayLiteralExpression;
             }
             case AssignExpression assignExpression -> {
                 //proveravamo levu stranu =
-                Expr variable = assignExpression.getVariable();
+                Expr variable = typecheck(assignExpression.getVariable());
                 if (!(variable instanceof VariableExpression)) {
                     p.error(variable.getLocation(),
                             "Left-hand side of assignment must be a variable, but found: %s",
                             variable.getClass().getSimpleName());
                 }
-                //provera desne strane
-                Expr value = typecheck(assignExpression.getValue());
-                assignExpression.setValue(value);
+                else {
+                    //provera desne strane
+                    Expr value = typecheck(assignExpression.getValue());
+                    assignExpression.setValue(value);
 
-                //provera da li se tipovi poklapaju
-                Type variableType = variable.getResultType();
-                Type valueType = value.getResultType();
+                    //provera da li se tipovi poklapaju
+                    Type variableType = variable.getResultType();
+                    Type valueType = value.getResultType();
+                    if (!variableType.isCompatibleWIth(valueType)) {
+                        p.error(assignExpression.getLocation(),
+                                "Type mismatch in assignment: variable '%s' is of type '%s', but assigned value is of type '%s'",
+                                ((VariableExpression) variable).getVariable().getName(),
+                                variableType.userReadableName(),
+                                valueType.userReadableName());
+                    }
 
-                if (!variableType.equals(valueType)) {
-                    p.error(assignExpression.getLocation(),
-                            "Type mismatch in assignment: variable '%s' is of type '%s', but assigned value is of type '%s'",
-                            ((VariableExpression) variable).getName(),
-                            variableType.userReadableName(),
-                            valueType.userReadableName());
+                    //rezultat dodele je tip leve strane
+                    assignExpression.setResultType(variableType);
                 }
-
-                //rezultat dodele je tip leve strane
-                assignExpression.setResultType(variableType);
 
                 return assignExpression;
             }
@@ -266,19 +269,23 @@ public class Typecheck {
                 binaryExpression.setRight(right);
 
                 switch (binaryExpression.getOperation()) {
-                    case ADD, SUB, GREATER_THAN, GREATER_EQ, LESS_THAN, LESS_EQ, IS_EQUAL, NOT_EQUAL_TO -> {
+                    case ADD, SUB -> {
                         //Brojevi
                         tryAndConvert(p.getNumberType(), left);
                         tryAndConvert(p.getNumberType(), right);
 
                         binaryExpression.setResultType(p.getNumberType());
                     }
+                    case GREATER_THAN, GREATER_EQ, LESS_THAN, LESS_EQ, IS_EQUAL, NOT_EQUAL_TO ->{
+                        tryAndConvert(p.getNumberType(), left);
+                        tryAndConvert(p.getNumberType(), right);
+
+                        binaryExpression.setResultType(p.getBoolType());
+                    }
                     case AND, OR -> {
                         //BOOL
-                        if (!(left.getResultType() instanceof BoolType) || !(right.getResultType() instanceof BoolType)) {
-                            p.error(binaryExpression.getLocation(),
-                                    "Logical operators ('AND', 'OR') require both operands to be of type 'boolean'.");
-                        }
+                        tryAndConvert(p.getBoolType(), left);
+                        tryAndConvert(p.getBoolType(), right);
                         binaryExpression.setResultType(p.getBoolType());
                     }
                     default ->
@@ -288,19 +295,19 @@ public class Typecheck {
                 return binaryExpression;
             }
             case BoolLiteralExpression boolLiteralExpression -> {
-                boolLiteralExpression.setResultType(new BoolType());
+                boolLiteralExpression.setResultType(p.getBoolType());
                 return boolLiteralExpression;
             }
             case CharLiteralExpression charLiteralExpression -> {
-                charLiteralExpression.setResultType(new CharType());
+                charLiteralExpression.setResultType(p.getCharType());
                 return charLiteralExpression;
             }
             case IntLiteralExpression intLiteralExpression -> {
-                intLiteralExpression.setResultType(new NumberType());
+                intLiteralExpression.setResultType(p.getNumberType());
                 return intLiteralExpression;
             }
             case StringLiteralExpression stringLiteralExpression -> {
-                stringLiteralExpression.setResultType(new StringType());
+                stringLiteralExpression.setResultType(p.getStringType());
                 return stringLiteralExpression;
             }
             case UnaryExpression unaryExpression -> {
@@ -316,7 +323,7 @@ public class Typecheck {
                                 operand.getResultType().userReadableName());
                     }
                     //postavljamo da je expression booltype
-                    unaryExpression.setResultType(new BoolType());
+                    unaryExpression.setResultType(p.getBoolType());
                 } else {
                     //ako operator nije ~ izbacujemo gresku
                     throw new IllegalArgumentException("Unsupported unary operator: " + unaryExpression.getOperation());
@@ -370,14 +377,8 @@ public class Typecheck {
                 return functionCallExpression;
             }
             case VariableExpression variableExpression -> {
-                if(variableExpression.getResultType() == null){
-                    p.error(variableExpression.getLocation(),
-                            "Variable '%s' does not have a resolved type.",
-                            variableExpression.getName());
-                }
-
+                variableExpression.setResultType(variableExpression.getVariable().getType());
                 return variableExpression;
-
             }
 
             default -> throw new IllegalArgumentException("Unsupported expression type: " + expr);

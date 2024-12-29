@@ -55,32 +55,32 @@ public class Poskok {
     private final BoolType boolType = new BoolType();
     private final CharType charType = new CharType();
     private final StringType stringType = new StringType();
-    private final ArrayType arrayType = new ArrayType(new NumberType());
 
 
     public Type getNumberType() {
-        return new NumberType();
+        return numberType;
     }
 
     public Type getStringType() {
-        return new StringType();
+        return stringType;
     }
 
     public Type getBoolType() {
-        return new BoolType();
+
+        return boolType;
     }
 
     public Type getCharType() {
-        return new CharType();
+        return charType;
     }
 
     public VoidType getVoidType() {
+
         return voidType;
     }
 
     private final Map<Type, ArrayType> arrayTypes = new HashMap<>();
-
-    public ArrayType arrayType(Type elementType) {
+    public ArrayType arrayOfTypes(Type elementType) {
         return arrayTypes.computeIfAbsent(elementType, ArrayType::new);
     }
 

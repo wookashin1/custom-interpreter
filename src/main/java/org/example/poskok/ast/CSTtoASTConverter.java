@@ -228,14 +228,13 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
         String name = ctx.ID().getText();
 
         Type returnType = convertType(ctx.type());
+        openBlock();
         ParamsList parameters = ctx.paramList() != null
                 ? (ParamsList) visit(ctx.paramList())
                 : new ParamsList(getLocation(ctx), List.of());
 
         List<Statement> body;
         if (ctx.block() != null) {
-            openBlock();
-
             body = ctx.block().statement()
                     .stream()
                     .map(stmt -> (Statement) visit(stmt))
@@ -289,11 +288,14 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
     @Override
     public Tree visitParamList(PoskokParser.ParamListContext ctx) {
         List<Parameter> parameters = new ArrayList<>();
+        Location location;
 
         for (int i = 0; i < ctx.ID().size(); i++) {
             Type type = convertType(ctx.type(i));
             String name = ctx.ID(i).getText();
             parameters.add(new Parameter(type, name));
+            location = getLocation(ctx.ID(i));
+            pushDeclaration(name, new DeclarationStatement(location, name, null, type));
         }
 
         return new ParamsList(getLocation(ctx), parameters);
@@ -301,6 +303,8 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
 
     @Override
     public Tree visitReturnStmt(PoskokParser.ReturnStmtContext ctx) {
+        System.out.println("Visiting returnStmt: " + ctx.getText());
+        System.out.println("Expression in returnStmt: " + ctx.expression());
         Expr returnValue = ctx.expression() != null ? (Expr) visit(ctx.expression()) : null;
         return new ReturnStatement(getLocation(ctx), returnValue);
     }
@@ -333,7 +337,7 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
         Type variableType = declaration.get().getType();
 
         // Kreiranje VariableExpression sa odgovarajućim tipom
-        VariableExpression variable = new VariableExpression(location, variableName, variableType);
+        VariableExpression variable = new VariableExpression(location, declaration.get());
 
         Expr value = (Expr) visit(ctx.expression());
 
@@ -430,9 +434,9 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
             Type variableType = declaration.get().getType();
 
             // Kreiraj i vrati VariableExpression sa odgovarajućim tipom
-            return new VariableExpression(location, variableName, variableType);
+            return new VariableExpression(location, declaration.get());
         } else if (ctx.BOOL_CONST() != null) {
-            boolean value = ctx.BOOL_CONST().getText().equals("true");
+            boolean value = ctx.BOOL_CONST().getText().equalsIgnoreCase("dabome");
             return new BoolLiteralExpression(getLocation(ctx), value);
         } else if (ctx.CHAR_CONST() != null) {
             return new CharLiteralExpression(getLocation(ctx), ctx.CHAR_CONST().getText().charAt(1)); // Uklanja navodnike
@@ -456,6 +460,9 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
         String arrayName = ctx.ID().getText();
         Location location = getLocation(ctx.ID().getSymbol());
 
+        Expr index = (Expr) visit(ctx.expression());
+
+
         // Proveri da li je niz deklarisan
         Optional<DeclarationStatement> declaration = lookup(location, arrayName);
 
@@ -464,30 +471,10 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
             return null; // Zaustavljamo dalju obradu jer niz nije deklarisan
         }
 
-        // Proveri da li je deklarisani tip zapravo niz
-        Type arrayType = declaration.get().getType();
-        if (!(arrayType instanceof ArrayType)) {
-            p.error(location, "Variable '%s' is not an array, but accessed as one.", arrayName);
-            return null;
-        }
-
-        // Dohvati tip elemenata niza
-        Type elementType = ((ArrayType) arrayType).getElementType();
-
-        // Kreiraj VariableExpression za niz i postavi njegov tip
-        VariableExpression arrayExpression = new VariableExpression(location, arrayName, elementType);
-        arrayExpression.setResultType(arrayType);
-
-        // Poseti izraz za indeks i proveri njegov tip
-        Expr index = (Expr) visit(ctx.expression());
-        if (!(index.getResultType() instanceof NumberType)) {
-            p.error(index.getLocation(),
-                    "Array index must be of type 'number', but found: %s.",
-                    index.getResultType().userReadableName());
-        }
+        VariableExpression variableExpression = new VariableExpression(location, declaration.get());
 
         // Kreiraj i vrati ArrayAccessExpression
-        return new ArrayAccessExpression(getLocation(ctx), arrayExpression, index);
+        return new ArrayAccessExpression(getLocation(ctx), variableExpression, index);
     }
 
     @Override

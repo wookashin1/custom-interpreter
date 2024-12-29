@@ -4,28 +4,28 @@ import org.example.poskok.ast.*;
 
 public class ArrayAccessExpression extends Expr {
 
-    private  VariableExpression array;
+    private  VariableExpression arrayName;
     private  Expr index;
 
-    public ArrayAccessExpression(Location location, VariableExpression array, Expr index) {
+    public ArrayAccessExpression(Location location, VariableExpression arrayName, Expr index) {
         super(location, Operation.VALUE);
-        this.array = array;
+        this.arrayName = arrayName;
         this.index = index;
     }
 
     //TODO
     @Override
     public void prettyPrint(ASTPrettyPrinter pp) {
-        pp.node("array_access (" + array.getName() + ")", () -> {
+        pp.node("array_access (" + arrayName.getVariable().getName() + ")", () -> {
             index.prettyPrint(pp);
         });    }
 
-    public VariableExpression getArray() {
-        return array;
+    public VariableExpression getArrayName() {
+        return arrayName;
     }
 
-    public void setArray(VariableExpression array) {
-        this.array = array;
+    public void setArrayName(VariableExpression arrayName) {
+        this.arrayName = arrayName;
     }
 
     public Expr getIndex() {

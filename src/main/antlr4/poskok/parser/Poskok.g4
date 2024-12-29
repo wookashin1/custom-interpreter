@@ -11,7 +11,7 @@ statement: declaration SEMICOLON
          | whileStatement
          | ifStatement
          | functionStatement
-         | returnStmt
+         | returnStmt SEMICOLON
          ;
 
 declaration: type ID (ASSIGN expression)?;
@@ -89,8 +89,8 @@ SCANF: 'skeniraj';
 PRINTF: 'ispisi';
 RETURN: 'vrati';
 
-fragment TRUE: 'DABOME';
-fragment FALSE: 'JOK';
+fragment TRUE: 'DABOME' | 'dabome';
+fragment FALSE: 'JOK' | 'jok';
 
 ASSIGN : '=';
 PLUS: '+';
