@@ -1,6 +1,7 @@
 package org.example.poskok.ast.statements;
 
 import org.example.poskok.ast.*;
+import org.example.poskok.ast.types.Type;
 
 
 public sealed class DeclarationStatement extends Statement permits FunctionStatement{

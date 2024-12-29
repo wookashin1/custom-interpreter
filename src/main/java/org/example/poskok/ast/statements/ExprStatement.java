@@ -1,8 +1,12 @@
-package org.example.poskok.ast;
+package org.example.poskok.ast.statements;
 
 
+import org.example.poskok.ast.ASTPrettyPrinter;
+import org.example.poskok.ast.Expr;
+import org.example.poskok.ast.Location;
+import org.example.poskok.ast.Statement;
 
-public class ExprStatement extends Statement{
+public class ExprStatement extends Statement {
 
     private Expr expr;
 

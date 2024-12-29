@@ -1,11 +1,9 @@
-package org.example.poskok.ast;
+package org.example.poskok.ast.types;
 
-
-
-public class BoolType implements Type {
+public class CharType implements Type {
     @Override
     public String userReadableName() {
-        return "boolean";
+        return "char";
     }
 
     @Override

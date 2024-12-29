@@ -1,7 +1,7 @@
 package org.example.poskok.ast;
 
 
-
+import org.example.poskok.ast.types.Type;
 
 public abstract class Expr extends Tree{
 

@@ -4,7 +4,7 @@ package org.example.poskok.ast.statements;
 import org.example.poskok.ast.ASTPrettyPrinter;
 import org.example.poskok.ast.Location;
 import org.example.poskok.ast.Statement;
-import org.example.poskok.ast.Type;
+import org.example.poskok.ast.types.Type;
 
 
 public class ScanStatement extends Statement {

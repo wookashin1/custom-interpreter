@@ -3,11 +3,12 @@ package org.example.poskok.ast;
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.AbstractParseTreeVisitor;
-import org.antlr.v4.runtime.tree.ParseTree;
 import org.antlr.v4.runtime.tree.TerminalNode;
 import org.example.poskok.Poskok;
 import org.example.poskok.ast.expressions.*;
 import org.example.poskok.ast.statements.*;
+import org.example.poskok.ast.types.ArrayType;
+import org.example.poskok.ast.types.Type;
 import poskok.parser.PoskokParser;
 import poskok.parser.PoskokVisitor;
 

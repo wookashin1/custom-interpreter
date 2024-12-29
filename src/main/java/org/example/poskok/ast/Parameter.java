@@ -1,6 +1,8 @@
 package org.example.poskok.ast;
 
 
+import org.example.poskok.ast.types.Type;
+
 public class Parameter {
     private final Type type;
     private final String name;

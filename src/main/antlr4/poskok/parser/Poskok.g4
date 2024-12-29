@@ -79,7 +79,7 @@ type
 INT : 'broj';
 CHAR : 'karakter';
 BOOLEAN : 'bulo';
-ARRAY : 'niz';
+ARRAY   : 'niz';
 STRING : 'niska' ;
 IF : 'ako';
 ELSE : 'inace';
@@ -88,6 +88,7 @@ FOR : 'za';
 SCANF: 'skeniraj';
 PRINTF: 'ispisi';
 RETURN: 'vrati';
+VOID: 'corak';
 
 fragment TRUE: 'DABOME' | 'dabome';
 fragment FALSE: 'JOK' | 'jok';

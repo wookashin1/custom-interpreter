@@ -1,6 +1,7 @@
 package org.example.poskok.ast.statements;
 
 import org.example.poskok.ast.*;
+import org.example.poskok.ast.types.Type;
 
 import java.util.List;
 
@@ -23,6 +24,13 @@ public final class FunctionStatement extends DeclarationStatement {
     @Override
     public void prettyPrint(ASTPrettyPrinter pp) {
         pp.node("function declaration: %s".formatted(name), () -> {
+            pp.node("returnType", () -> {
+                if (returnType != null) {
+                    pp.terminal("type: " + returnType.userReadableName());
+                } else {
+                    pp.terminal("void");
+                }
+            });
             pp.node("parameters", () -> parameters.prettyPrint(pp));
             pp.node("body", () -> body.forEach(stmt -> stmt.prettyPrint(pp)));
         });

@@ -1,9 +1,10 @@
-package org.example.poskok.ast;
+package org.example.poskok.ast.types;
 
-public class VoidType implements Type {
+
+public class BoolType implements Type {
     @Override
     public String userReadableName() {
-        return "void";
+        return "boolean";
     }
 
     @Override

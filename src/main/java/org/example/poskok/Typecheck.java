@@ -3,6 +3,7 @@ package org.example.poskok;
 import org.example.poskok.ast.*;
 import org.example.poskok.ast.expressions.*;
 import org.example.poskok.ast.statements.*;
+import org.example.poskok.ast.types.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +13,7 @@ public class Typecheck {
     private Poskok p;
     private FunctionStatement currentFunction;
 
-    private List<FunctionStatement> functions = new ArrayList<>();
+    private static List<FunctionStatement> functions = new ArrayList<>();
 
     public Typecheck(Poskok p) {
         this.p = p;

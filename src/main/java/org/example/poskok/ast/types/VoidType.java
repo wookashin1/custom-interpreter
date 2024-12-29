@@ -1,11 +1,9 @@
-package org.example.poskok.ast;
+package org.example.poskok.ast.types;
 
-
-
-public class NumberType implements Type {
+public class VoidType implements Type {
     @Override
     public String userReadableName() {
-        return "number";
+        return "void";
     }
 
     @Override

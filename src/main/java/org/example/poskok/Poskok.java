@@ -3,6 +3,7 @@ package org.example.poskok;
 
 import org.antlr.v4.runtime.*;
 import org.example.poskok.ast.*;
+import org.example.poskok.ast.types.*;
 
 import java.util.HashMap;
 import java.util.Map;

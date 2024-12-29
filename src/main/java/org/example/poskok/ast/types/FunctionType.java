@@ -1,4 +1,4 @@
-package org.example.poskok.ast;
+package org.example.poskok.ast.types;
 
 import java.util.List;
 
