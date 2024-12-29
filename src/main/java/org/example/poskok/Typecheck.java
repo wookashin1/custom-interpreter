@@ -33,7 +33,6 @@ public class Typecheck {
                 } else if (initialization instanceof AssignExpression expression) {
                     typecheck(expression);
                 } else if (initialization != null) {
-                    System.out.println(initialization.getClass());
                     p.error(forStatement.getLocation(),
                             "Invalid initialization statement in for loop");
                 }
@@ -78,6 +77,10 @@ public class Typecheck {
                 if (declarationStatement.getValue() != null) {
                     var newValue = typecheck(declarationStatement.getValue());
 
+
+                    if (newValue.getResultType() == null) {
+                        break;
+                    }
                     if (newValue.getResultType() instanceof ArrayType arrayType) {
                         if (!arrayType.getElementType().equals(declarationStatement.getType())) {
                             p.error(declarationStatement.getLocation(),
@@ -343,9 +346,9 @@ public class Typecheck {
                     argumentTypes.add(arg.getResultType()); // Assuming each argument is already typechecked
                 }
 
+
                 // Look up the function in the symbol table or function registry
                 FunctionType function = getFunction(functionName, argumentTypes);
-
                 if (function == null) {
                     // Function not found, report an error
                     p.error(functionCallExpression.getLocation(),
@@ -403,6 +406,10 @@ public class Typecheck {
                 // poredimo da li se poklapaju tipovi argumenata
                 if (funcParamsTypes.equals(argumentTypes)) {
                     return new FunctionType(func.getReturnType(), funcParamsTypes);
+                }else{
+                    p.error(func.getLocation(),"Function expects arguments: %s, but got %s",
+                            argumentTypes.stream().map(Type::userReadableName).toList(),
+                            funcParamsTypes.stream().map(Type::userReadableName).toList());
                 }
             }
         }
