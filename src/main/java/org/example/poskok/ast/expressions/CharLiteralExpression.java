@@ -17,4 +17,8 @@ public class CharLiteralExpression extends Expr {
     public void prettyPrint(ASTPrettyPrinter pp) {
         pp.node("char", () -> pp.terminal(Objects.toString(value)));
     }
+
+    public char getValue() {
+        return value;
+    }
 }

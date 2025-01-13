@@ -9,9 +9,9 @@ public class ForStatement extends Statement {
     private final Tree initialization;
     private final Expr condition;
     private final Expr update;
-    private final List<Statement> body;
+    private final StatementList body;
 
-    public ForStatement(Location location, Tree initialization, Expr condition, Expr update, List<Statement> body) {
+    public ForStatement(Location location, Tree initialization, Expr condition, Expr update, StatementList body) {
         super(location);
         this.initialization = initialization;
         this.condition = condition;
@@ -31,7 +31,7 @@ public class ForStatement extends Statement {
             if (update != null) {
                 pp.node("update", () -> update.prettyPrint(pp));
             }
-            pp.node("body", () -> body.forEach(stmt -> stmt.prettyPrint(pp)));
+            pp.node("body", () -> body.prettyPrint(pp));
         });
     }
 
@@ -47,7 +47,7 @@ public class ForStatement extends Statement {
         return update;
     }
 
-    public List<Statement> getBody() {
+    public StatementList getBody() {
         return body;
     }
 }

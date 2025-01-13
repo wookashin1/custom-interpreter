@@ -10,6 +10,7 @@ import org.example.poskok.Typecheck;
 import org.example.poskok.ast.ASTPrettyPrinter;
 import org.example.poskok.ast.CSTtoASTConverter;
 import org.example.poskok.ast.StatementList;
+import org.example.poskok.codegen.Compiler;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -23,6 +24,8 @@ public class Main {
     private static final CSTtoASTConverter treeProcessor = new CSTtoASTConverter(poskok);
     static boolean hadError = false;
     static boolean hadRuntimeError = false;
+
+    private static final Compiler compiler = new Compiler(poskok);
 
     public static void main(String[] args) throws IOException {
         if (args.length == 1) {
@@ -88,5 +91,10 @@ public class Main {
         }
         program.prettyPrint(pp);
         if (poskok.hadError()) return;
+
+        //codegen
+        var bytecode = compiler.compile(program);
+        poskok.dumpNewAssembly(System.out ,bytecode);
+        assert !poskok.hadError();
     }
 }

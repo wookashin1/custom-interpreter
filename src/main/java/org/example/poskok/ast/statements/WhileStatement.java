@@ -1,19 +1,16 @@
 package org.example.poskok.ast.statements;
 
 
-import org.example.poskok.ast.ASTPrettyPrinter;
-import org.example.poskok.ast.Expr;
-import org.example.poskok.ast.Location;
-import org.example.poskok.ast.Statement;
+import org.example.poskok.ast.*;
 
 import java.util.List;
 
 public class WhileStatement extends Statement {
 
     private Expr condition;
-    private List<Statement> body;
+    private StatementList body;
 
-    public WhileStatement(Location location, Expr condition, List<Statement> body) {
+    public WhileStatement(Location location, Expr condition, StatementList body) {
         super(location);
         this.condition = condition;
         this.body = body;
@@ -23,7 +20,7 @@ public class WhileStatement extends Statement {
     public void prettyPrint(ASTPrettyPrinter pp) {
         pp.node("while", () -> {
             condition.prettyPrint(pp);
-            body.forEach(stmt -> stmt.prettyPrint(pp));
+            body.prettyPrint(pp);
         });
     }
 
@@ -36,11 +33,11 @@ public class WhileStatement extends Statement {
         this.condition = condition;
     }
 
-    public List<Statement> getBody() {
+    public StatementList getBody() {
         return body;
     }
 
-    public void setBody(List<Statement> body) {
+    public void setBody(StatementList body) {
         this.body = body;
     }
 }

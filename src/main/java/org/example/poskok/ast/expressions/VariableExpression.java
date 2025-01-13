@@ -10,7 +10,6 @@ public final class VariableExpression extends Expr {
 
     private DeclarationStatement variable;
 
-
     public VariableExpression(Location location, DeclarationStatement variable) {
         super(location, Operation.VALUE);
         this.variable = variable;

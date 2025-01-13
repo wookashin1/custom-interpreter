@@ -53,9 +53,9 @@ public class Typecheck {
                     typecheck(update);
                 }
 
-                List<Statement> body = forStatement.getBody();
+                StatementList body = forStatement.getBody();
                 if (body != null) {
-                    body.forEach(this::typecheck);
+                    body.getStatements().forEach(this::typecheck);
                 }
             }
             case FunctionStatement functionStatement ->{
@@ -66,7 +66,7 @@ public class Typecheck {
                     currentFunction = functionStatement;
 
                     if (functionStatement.getBody() != null) {
-                        functionStatement.getBody().forEach(this::typecheck);
+                        functionStatement.getBody().getStatements().forEach(this::typecheck);
                     }
                 } finally {
                     currentFunction = oldFunctionStatement;
@@ -114,12 +114,12 @@ public class Typecheck {
 
                 // Provera then grane
                 if (ifStatement.getThenStatements() != null) {
-                    ifStatement.getThenStatements().forEach(this::typecheck);
+                    ifStatement.getThenStatements().getStatements().forEach(this::typecheck);
                 }
 
                 // Provera else grane
                 if (ifStatement.getElseStatements() != null) {
-                    ifStatement.getElseStatements().forEach(this::typecheck);
+                    ifStatement.getElseStatements().getStatements().forEach(this::typecheck);
                 }
             }
             case PrintStatement printStatement ->{
@@ -169,7 +169,7 @@ public class Typecheck {
 
                 //radimo typecheck za ceo body
                 if (whileStatement.getBody() != null) {
-                    whileStatement.getBody().forEach(this::typecheck);
+                    whileStatement.getBody().getStatements().forEach(this::typecheck);
                 }
             }
             case ExprStatement exprStatement ->{

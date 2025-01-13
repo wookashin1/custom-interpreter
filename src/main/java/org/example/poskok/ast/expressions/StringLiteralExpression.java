@@ -17,4 +17,8 @@ public class StringLiteralExpression extends Expr {
     public void prettyPrint(ASTPrettyPrinter pp) {
         pp.node("string", () -> pp.terminal(Objects.toString(value)));
     }
+
+    public String getValue() {
+        return value;
+    }
 }

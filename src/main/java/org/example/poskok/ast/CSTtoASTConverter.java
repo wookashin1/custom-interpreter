@@ -89,7 +89,6 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
 
     private Type convertType(PoskokParser.TypeContext ctx) {
         if (ctx instanceof PoskokParser.ArrayTypeContext) {
-            // Pretpostavljamo da ArrayType ima podršku za određeni tip elemenata
             Type elementType = convertType(((PoskokParser.ArrayTypeContext) ctx).type());
             return new ArrayType(elementType);
         } else if (ctx instanceof PoskokParser.IntTypeContext) {
@@ -150,30 +149,30 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
         Expr condition = (Expr) visit(ctx.expression());
 
 
-        List<Statement> elseStatements = new ArrayList<>();
+        StatementList elseStatements;
 
         openBlock();
 
-        List<Statement> thenStatements = ctx.block(0).statement()
+        StatementList thenStatements = new StatementList(getLocation(ctx),ctx.block(0).statement()
                 .stream()
                 .map(this::visit)
                 .map(x -> (Statement) x)
-                .toList();
+                .toList());
 
         closeBlock();
 
         if(ctx.block(1) != null){
             openBlock();
 
-            elseStatements = ctx.block(1).statement()
+            elseStatements = new StatementList(getLocation(ctx),ctx.block(1).statement()
                     .stream()
                     .map(this::visit)
                     .map(x -> (Statement) x)
-                    .toList();
+                    .toList());
 
             closeBlock();
         }else{
-            elseStatements = List.of();
+            elseStatements = new StatementList(getLocation(ctx),List.of());
         }
         return new IfStatement(getLocation(ctx), condition, thenStatements, elseStatements);
     }
@@ -184,10 +183,10 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
 
         openBlock();
 
-        List<Statement> body = ctx.block().statement()
+        StatementList body = new StatementList(getLocation(ctx), ctx.block().statement()
                 .stream()
                 .map(stmt -> (Statement) visit(stmt))
-                .toList();
+                .toList());
 
         closeBlock();
         return new WhileStatement(getLocation(ctx), condition, body);
@@ -214,9 +213,9 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
 
         openBlock();
 
-        List<Statement> body = ctx.block().statement().stream()
+        StatementList body = new StatementList(getLocation(ctx),ctx.block().statement().stream()
                 .map(stmt -> (Statement) visit(stmt))
-                .toList();
+                .toList());
 
         closeBlock();
 
@@ -234,16 +233,17 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
                 ? (ParamsList) visit(ctx.paramList())
                 : new ParamsList(getLocation(ctx), List.of());
 
-        List<Statement> body;
+        StatementList body;
         if (ctx.block() != null) {
-            body = ctx.block().statement()
-                    .stream()
-                    .map(stmt -> (Statement) visit(stmt))
-                    .toList();
+            body = new StatementList(getLocation(ctx),
+                    ctx.block().statement()
+                            .stream()
+                            .map(stmt -> (Statement) visit(stmt))
+                            .toList());
 
             closeBlock();
         } else {
-            body = List.of();
+            body = new StatementList(getLocation(ctx),List.of());
         }
 
         var funDeclaration = new FunctionStatement(getLocation(ctx), name, parameters, body, returnType);

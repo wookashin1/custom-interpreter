@@ -13,9 +13,12 @@ public class IntLiteralExpression extends Expr {
         this.value = value;
     }
 
-
     @Override
     public void prettyPrint(ASTPrettyPrinter pp) {
         pp.node("int", () -> pp.terminal(Objects.toString(value)));
+    }
+
+    public int getValue() {
+        return value;
     }
 }

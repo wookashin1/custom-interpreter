@@ -3,6 +3,8 @@ package org.example.poskok.ast.statements;
 import org.example.poskok.ast.*;
 import org.example.poskok.ast.types.Type;
 
+import java.util.Objects;
+
 
 public sealed class DeclarationStatement extends Statement permits FunctionStatement{
 
@@ -50,5 +52,21 @@ public sealed class DeclarationStatement extends Statement permits FunctionState
 
     public void setValue(Expr value) {
         this.value = value;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+
+        DeclarationStatement that = (DeclarationStatement) obj;
+
+        return Objects.equals(name, that.name) &&
+                Objects.equals(type, that.type);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, type);
     }
 }

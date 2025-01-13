@@ -17,4 +17,8 @@ public class BoolLiteralExpression extends Expr {
     public void prettyPrint(ASTPrettyPrinter pp) {
         pp.node("bool", () -> pp.terminal(Objects.toString(value)));
     }
+
+    public boolean getValue() {
+        return value;
+    }
 }

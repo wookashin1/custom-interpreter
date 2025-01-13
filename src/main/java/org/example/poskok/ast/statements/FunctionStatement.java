@@ -11,9 +11,9 @@ public final class FunctionStatement extends DeclarationStatement {
     private String name;
     private ParamsList parameters;
     private Type returnType;
-    private List<Statement> body;
+    private StatementList body;
 
-    public FunctionStatement(Location location, String name, ParamsList parameters, List<Statement> body, Type returnType) {
+    public FunctionStatement(Location location, String name, ParamsList parameters, StatementList body, Type returnType) {
         super(location, name, null, returnType);
         this.name = name;
         this.parameters = parameters;
@@ -32,7 +32,7 @@ public final class FunctionStatement extends DeclarationStatement {
                 }
             });
             pp.node("parameters", () -> parameters.prettyPrint(pp));
-            pp.node("body", () -> body.forEach(stmt -> stmt.prettyPrint(pp)));
+            pp.node("body", () -> body.prettyPrint(pp));
         });
     }
 
@@ -61,11 +61,11 @@ public final class FunctionStatement extends DeclarationStatement {
         this.returnType = returnType;
     }
 
-    public List<Statement> getBody() {
+    public StatementList getBody() {
         return body;
     }
 
-    public void setBody(List<Statement> body) {
+    public void setBody(StatementList body) {
         this.body = body;
     }
 }
