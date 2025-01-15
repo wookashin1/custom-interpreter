@@ -130,18 +130,12 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
 
     @Override
     public Tree visitScanStatement(PoskokParser.ScanStatementContext ctx) {
-        String identifier = ctx.ID().getText();
+        var identifier = ctx.ID().getText();
         Location location = getLocation(ctx);
 
-        var declarationOpt = lookup(location, identifier);
-        if (declarationOpt.isEmpty()) {
-            throw new RuntimeException("Variable '%s' is not declared before scan statement.".formatted(identifier));
-        }
-
-        // Dohvati deklaraciju i njen tip
-        var declaration = declarationOpt.get();
-        Type variableType = declaration.getType();
-        return new ScanStatement(location, identifier, variableType);
+        var declaration = lookup(location, identifier)
+                .orElseThrow(() -> new IllegalStateException("Variable not declared: " + identifier));
+        return new ScanStatement(location,declaration);
     }
 
     @Override
@@ -255,7 +249,7 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
 
     @Override
     public Tree visitFunctionCallExpression(PoskokParser.FunctionCallExpressionContext ctx) {
-        String functionName = ctx.ID().getText();
+        var functionName = ctx.ID().getText();
         Location location = getLocation(ctx);
 
         //trazimo deklaraciju fje sa lookup
@@ -263,24 +257,15 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
 
         if (declaration.isEmpty() || !(declaration.get() instanceof FunctionStatement function)) {
             p.error(location, "Function '%s' is not defined or is not callable.", functionName);
-            return new FunctionCallExpression(location, functionName, List.of());
+            return new FunctionCallExpression(location, null, List.of());
         }
-
-//        //ako funkcija postoji:
-//        List<Expr> args = ctx.expression() == null
-//                ? List.of()
-//                : ctx.expression().stream()
-//                .map(this::visit)
-//                .map(x -> (Expr) x)
-//                .toList();
-
         var args = ctx.expression()
                 .stream()
                 .map(this::visit)
                 .map(x -> (Expr) x)
                 .collect(Collectors.toCollection(ArrayList::new));
 
-        return new FunctionCallExpression(location, functionName, args);
+        return new FunctionCallExpression(location, declaration.get(), args);
     }
 
     @Override

@@ -9,26 +9,26 @@ import org.example.poskok.ast.types.Type;
 
 public class ScanStatement extends Statement {
 
-    private String identifier;
+    private DeclarationStatement declaration;
     private Type variableType; // Novi atribut za čuvanje tipa
 
-    public ScanStatement(Location location, String identifier, Type variableType) {
+    public ScanStatement(Location location, DeclarationStatement identifier) {
         super(location);
-        this.identifier = identifier;
-        this.variableType = variableType;
+        this.declaration = identifier;
+        this.variableType = identifier.getType();
     }
 
     @Override
     public void prettyPrint(ASTPrettyPrinter pp) {
-        pp.node("scan", () -> pp.terminal("input into %s".formatted(identifier)));
+        pp.node("scan", () -> pp.terminal("input into %s".formatted(declaration)));
     }
 
-    public String getIdentifier() {
-        return identifier;
+    public DeclarationStatement getDeclaration() {
+        return declaration;
     }
 
-    public void setIdentifier(String identifier) {
-        this.identifier = identifier;
+    public void setDeclaration(DeclarationStatement identifier) {
+        this.declaration = identifier;
     }
 
     public Type getVariableType() {

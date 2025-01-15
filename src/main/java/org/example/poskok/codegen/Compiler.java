@@ -1,9 +1,13 @@
 package org.example.poskok.codegen;
 
+import com.sun.jdi.BooleanType;
 import org.example.poskok.Poskok;
 import org.example.poskok.ast.*;
 import org.example.poskok.ast.expressions.*;
 import org.example.poskok.ast.statements.*;
+import org.example.poskok.ast.types.CharType;
+import org.example.poskok.ast.types.NumberType;
+import org.example.poskok.ast.types.StringType;
 import org.example.poskok.codegen.InTranslationBlob.UpValSlotInfo;
 
 import java.util.*;
@@ -32,7 +36,7 @@ public class Compiler{
         blob = outerBlob;
 
         compileBlock(statements);
-        emit(FINISH_OUTER);
+        emit(EXIT);
 
         assert blob == outerBlob;
         blob = null;
@@ -150,7 +154,16 @@ public class Compiler{
             }
             case DeclarationStatement declaration ->{
                 var newVarSetter = declareVariable(declaration);
-                compile(declaration.getValue());
+                if(declaration.getValue() == null){
+                    var type = declaration.getType();
+                    System.out.println("type: " + type);
+                    if (type instanceof NumberType) compile(new IntLiteralExpression(declaration.getLocation(), 0));
+                    else if (type instanceof BooleanType) compile(new BoolLiteralExpression(declaration.getLocation(), Boolean.TRUE));
+                    else if(type instanceof StringType) compile(new StringLiteralExpression(declaration.getLocation(), ""));
+                    else if(type instanceof CharType) compile(new CharLiteralExpression(declaration.getLocation(), '_'));
+
+                }else compile(declaration.getValue());
+
                 emit(newVarSetter);
             }
             case PrintStatement printStatement ->{
@@ -160,7 +173,18 @@ public class Compiler{
                 });
             }
             case ScanStatement scanStatement ->{
-                emit(SCAN);
+                //emit(SCAN);
+                var variable = scanStatement.getDeclaration();
+                if (p.getGlobalSlot(variable).isPresent()) {
+                    emit(SCAN, p.getGlobalSlot(variable).get());
+                } else {
+                    var insn = findLocalInsn(blob, variable);
+                    switch (insn.getOpcode()) {
+                        case GET_LOCAL -> emit(SCAN, insn.getArg1());
+                        case GET_UPVALUE -> throw new IllegalStateException("Cannot SCAN into an upvalue");
+                        default -> throw new IllegalStateException("Invalid scope for SCAN");
+                    }
+                }
             }
             case ExprStatement exprStatement ->{
                 compile(exprStatement.getExpr());
@@ -285,14 +309,15 @@ public class Compiler{
                 }else emit(PUSH_FALSE);
             }
             case CharLiteralExpression charLiteralExpression ->{
-                int index = blob.getCode().addConstant(charLiteralExpression.getValue(), Constant.ConstantType.INT);
+                int index = blob.getCode().addConstant(charLiteralExpression.getValue(), Constant.ConstantType.CHAR);
                 emit(PUSHI, index);
             }
-            case FunctionCallExpression functionCallExpression ->{
-
-                functionCallExpression.getArguments().forEach(this::compile);
-
-                emit(CALL,functionCallExpression.getArguments().size());
+            case FunctionCallExpression call -> {
+                call.getArguments().forEach(this::compile);
+                emit(GET_GLOBAL, p.getGlobalSlot(call.getFunctionDeclaration()).orElseThrow(() ->
+                        new IllegalStateException("Function not found: " + call.getFunctionDeclaration().getName())
+                ));
+                emit(CALL, call.getArguments().size());
             }
             case IntLiteralExpression intLiteralExpression ->{
                 int index = blob.getCode().addConstant(intLiteralExpression.getValue(), Constant.ConstantType.INT);

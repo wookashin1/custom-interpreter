@@ -2,6 +2,7 @@ package org.example.poskok.ast.expressions;
 
 
 import org.example.poskok.ast.*;
+import org.example.poskok.ast.statements.DeclarationStatement;
 import org.example.poskok.ast.types.Type;
 
 import java.util.List;
@@ -9,12 +10,12 @@ import java.util.List;
 
 public class FunctionCallExpression extends Expr {
 
-    private String functionName;
+    private DeclarationStatement functionDeclaration;
     private List<Expr> arguments;
 
-    public FunctionCallExpression(Location location, String functionName, List<Expr> arguments) {
+    public FunctionCallExpression(Location location, DeclarationStatement functionName, List<Expr> arguments) {
         super(location, Operation.VALUE);
-        this.functionName = functionName;
+        this.functionDeclaration = functionName;
         this.arguments = arguments;
     }
 
@@ -25,7 +26,7 @@ public class FunctionCallExpression extends Expr {
         pp.node(
                 "FunctionCall",
                 () -> {
-                    pp.node("functionName", () -> pp.terminal(functionName));
+                    pp.node("functionName", () -> pp.terminal(functionDeclaration.getName()));
 
                     pp.node(
                             "arguments",
@@ -43,12 +44,12 @@ public class FunctionCallExpression extends Expr {
     }
 
 
-    public String getFunctionName() {
-        return functionName;
+    public DeclarationStatement getFunctionDeclaration() {
+        return functionDeclaration;
     }
 
-    public void setFunctionName(String functionName) {
-        this.functionName = functionName;
+    public void setFunctionDeclaration(DeclarationStatement functionDeclaration) {
+        this.functionDeclaration = functionDeclaration;
     }
 
     public List<Expr> getArguments() {

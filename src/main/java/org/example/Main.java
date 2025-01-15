@@ -11,6 +11,7 @@ import org.example.poskok.ast.ASTPrettyPrinter;
 import org.example.poskok.ast.CSTtoASTConverter;
 import org.example.poskok.ast.StatementList;
 import org.example.poskok.codegen.Compiler;
+import org.example.poskok.codegen.VM;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -26,6 +27,7 @@ public class Main {
     static boolean hadRuntimeError = false;
 
     private static final Compiler compiler = new Compiler(poskok);
+    private static final VM vm = new VM(poskok);
 
     public static void main(String[] args) throws IOException {
         if (args.length == 1) {
@@ -89,12 +91,15 @@ public class Main {
             System.err.println("Errors encountered. tAST printing aborted.");
             return;
         }
-        program.prettyPrint(pp);
+        //program.prettyPrint(pp);
         if (poskok.hadError()) return;
 
         //codegen
         var bytecode = compiler.compile(program);
         poskok.dumpNewAssembly(System.out ,bytecode);
         assert !poskok.hadError();
+
+        System.out.println("-------");
+        vm.run(bytecode);
     }
 }

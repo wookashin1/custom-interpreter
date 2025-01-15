@@ -153,7 +153,7 @@ public class Typecheck {
                         variableType instanceof CharType)) {
                     p.error(scanStatement.getLocation(),
                             "variable '%s' has unsupported type '%s' for 'scan' statement",
-                            scanStatement.getIdentifier(),
+                            scanStatement.getDeclaration(),
                             variableType.userReadableName());
                 }
             }
@@ -337,7 +337,7 @@ public class Typecheck {
             }
             case FunctionCallExpression functionCallExpression -> {
                 // Get the function name and arguments
-                String functionName = functionCallExpression.getFunctionName();
+                DeclarationStatement functionName = functionCallExpression.getFunctionDeclaration();
                 List<Type> argumentTypes = new ArrayList<>();
 
                 // Collect the argument types from the expression
@@ -348,7 +348,7 @@ public class Typecheck {
 
 
                 // Look up the function in the symbol table or function registry
-                FunctionType function = getFunction(functionName, argumentTypes);
+                FunctionType function = getFunction(functionName.getName(), argumentTypes);
                 if (function == null) {
                     // Function not found, report an error
                     p.error(functionCallExpression.getLocation(),

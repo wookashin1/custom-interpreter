@@ -16,7 +16,6 @@ public enum Code {
     SET_LOCAL(1),
     GET_LOCAL(1),
 
-    SET_INDEX,
     GET_INDEX,
 
     GET_GLOBAL (1),
@@ -45,7 +44,6 @@ public enum Code {
 
     SCAN,
     PRINT,
-    FINISH_OUTER,
     EXIT
     ;
 
