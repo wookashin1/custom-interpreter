@@ -238,6 +238,7 @@ public class CSTtoASTConverter extends AbstractParseTreeVisitor<Tree> implements
             closeBlock();
         } else {
             body = new StatementList(getLocation(ctx),List.of());
+            closeBlock();
         }
 
         var funDeclaration = new FunctionStatement(getLocation(ctx), name, parameters, body, returnType);

@@ -28,6 +28,7 @@ public class Compiler{
     public Blob compile(StatementList statements) {
         assert !(p.hadError() || p.hadRuntimeError());
         assert blob == null;
+
         var outerBlob = new InTranslationBlob(new Blob(),
                 null,
                 null,
@@ -46,8 +47,15 @@ public class Compiler{
     }
 
     private void compileBlock(StatementList statements) {
+
+        if (blob == null) {
+            throw new IllegalStateException("Blob is not initialized before compiling a block.");
+        }
+
+
         var currentBlob = blob;
         var oldLocalDepth = currentBlob.getLocalDepth();
+
         for (var statement : statements.getStatements())
             compile(statement);
 
@@ -116,13 +124,10 @@ public class Compiler{
         if (local != null)
             return new Instruction(GET_LOCAL, local);
 
-        /* So, this is a upvalue.  But is it new?  */
         var upval = blob.getUpValSlots().get(decl);
         if (upval != null)
-            /* No, it isn't.  */
             return new Instruction(GET_UPVALUE, upval.slotNr());
 
-        /* It is.  */
         var inSuperscope = findLocalInsn(blob.getPreviousBlob(), decl);
         var upvalSlot = blob.getUpValSlots().size();
 
@@ -156,7 +161,6 @@ public class Compiler{
                 var newVarSetter = declareVariable(declaration);
                 if(declaration.getValue() == null){
                     var type = declaration.getType();
-                    System.out.println("type: " + type);
                     if (type instanceof NumberType) compile(new IntLiteralExpression(declaration.getLocation(), 0));
                     else if (type instanceof BooleanType) compile(new BoolLiteralExpression(declaration.getLocation(), Boolean.TRUE));
                     else if(type instanceof StringType) compile(new StringLiteralExpression(declaration.getLocation(), ""));
@@ -173,7 +177,6 @@ public class Compiler{
                 });
             }
             case ScanStatement scanStatement ->{
-                //emit(SCAN);
                 var variable = scanStatement.getDeclaration();
                 if (p.getGlobalSlot(variable).isPresent()) {
                     emit(SCAN, p.getGlobalSlot(variable).get());
@@ -191,29 +194,33 @@ public class Compiler{
                 emit(POP);
             }
             case ForStatement forStatement ->{
-                if(forStatement.getInitialization() != null) {
+                if (forStatement.getInitialization() != null) {
                     compile((Statement) forStatement.getInitialization());
                 }
 
                 var startIp = ip();
                 compile(forStatement.getCondition());
                 var skipBody = emit(JUMP_FALSE, Integer.MAX_VALUE);
-                emit(POP);
+
                 compileBlock(forStatement.getBody());
-                if(forStatement.getUpdate() != null){
+
+                if (forStatement.getUpdate() != null) {
                     compile(forStatement.getUpdate());
                     emit(POP);
                 }
 
                 emit(JUMP, jumpOffset(startIp));
+
                 backpatch(skipBody);
             }
             case WhileStatement whileStatement ->{
                 var startIp = ip();
+
                 compile(whileStatement.getCondition());
                 var skipBody = emit(JUMP_FALSE, Integer.MAX_VALUE);
-                emit(POP);
-                compile(whileStatement.getBody());
+
+                compileBlock(whileStatement.getBody());
+
                 emit(JUMP, jumpOffset(startIp));
                 backpatch(skipBody);
             }
@@ -222,17 +229,21 @@ public class Compiler{
                 if(ifStatement.getElseStatements() != null){
                     var skipElse = emit(JUMP_TRUE, Integer.MAX_VALUE);
                     emit(POP);
-                    compile(ifStatement.getElseStatements());
+
+                    compileBlock(ifStatement.getElseStatements());
+
                     var skipThen = emit(JUMP, Integer.MAX_VALUE);
                     backpatch(skipElse);
                     emit(POP);
-                    compile(ifStatement.getThenStatements());
+
+                    compileBlock(ifStatement.getThenStatements());
+
                     backpatch(skipThen);
                 }else{
                     var skipThen = emit(JUMP_FALSE, Integer.MAX_VALUE);
                     emit(POP);
                     compile(ifStatement.getThenStatements());
-                    var skipPop = emit (JUMP, Integer.MAX_VALUE);
+                    var skipPop = emit(JUMP, Integer.MAX_VALUE);
                     backpatch(skipThen);
                     emit(POP);
                     backpatch(skipPop);
@@ -281,6 +292,7 @@ public class Compiler{
                 }
             }
             case BinaryExpression binaryExpression ->{
+                System.out.println("desilo se");
                 var op = binaryExpression.getOperation();
                 compile(binaryExpression.getLeft());
                 if(op == Operation.AND || op == Operation.OR){
@@ -313,10 +325,12 @@ public class Compiler{
                 emit(PUSHI, index);
             }
             case FunctionCallExpression call -> {
-                call.getArguments().forEach(this::compile);
                 emit(GET_GLOBAL, p.getGlobalSlot(call.getFunctionDeclaration()).orElseThrow(() ->
                         new IllegalStateException("Function not found: " + call.getFunctionDeclaration().getName())
                 ));
+
+                call.getArguments().forEach(this::compile);
+
                 emit(CALL, call.getArguments().size());
             }
             case IntLiteralExpression intLiteralExpression ->{
@@ -324,7 +338,7 @@ public class Compiler{
                 emit(PUSHI, index);
             }
             case StringLiteralExpression stringLiteralExpression ->{
-                int index = blob.getCode().addConstant(stringLiteralExpression.getValue(), Constant.ConstantType.INT);
+                int index = blob.getCode().addConstant(stringLiteralExpression.getValue(), Constant.ConstantType.STRING);
                 emit(PUSHI, index);
             }
             case UnaryExpression unaryExpression ->{
@@ -351,6 +365,9 @@ public class Compiler{
     }
 
     private IPInsn emit(Code code){
+        if (blob == null) {
+            throw new IllegalStateException("Blob is null. Cannot emit instructions.");
+        }
         var insn = new Instruction(code);
         var ip = blob.getCode().getInstructionCount();
         blob.getCode().addInstruction(insn);
@@ -358,6 +375,9 @@ public class Compiler{
     }
 
     private IPInsn emit(Code code, int arg1){
+        if (blob == null) {
+            throw new IllegalStateException("Blob is null. Cannot emit instructions.");
+        }
         var insn = new Instruction(code, arg1);
         var ip = blob.getCode().getInstructionCount();
         blob.getCode().addInstruction(insn);
@@ -365,12 +385,21 @@ public class Compiler{
     }
 
     private IPInsn emit(Instruction instruction){
+        if (blob == null) {
+            throw new IllegalStateException("Blob is null. Cannot emit instructions.");
+        }
         var ip = blob.getCode().getInstructionCount();
         blob.getCode().addInstruction(instruction);
         return new IPInsn(ip, instruction);
     }
 
     private int ip(){
+        if (blob == null) {
+            throw new IllegalStateException("Blob is null in ip(). Ensure that blob is initialized before calling ip().");
+        }
+        if (blob.getCode() == null) {
+            throw new IllegalStateException("Blob's code is null in ip(). Ensure that Blob has been initialized properly.");
+        }
         return blob.getCode().getInstructionCount();
     }
 
@@ -379,6 +408,12 @@ public class Compiler{
     }
 
     private void backpatch(IPInsn insn, int to){
+        if (insn == null) {
+            throw new IllegalStateException("IPInsn is null in backpatch.");
+        }
+        if (insn.insn == null) {
+            throw new IllegalStateException("Instruction in IPInsn is null in backpatch.");
+        }
         assert(List.of(JUMP, JUMP_TRUE, JUMP_FALSE).contains(insn.insn.getOpcode()));
         var relIp = jumpOffset(to, insn.ip);
         insn.insn.setArg1(relIp);

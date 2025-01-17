@@ -67,6 +67,7 @@ public class VM {
     public void run(Blob blob){
         var ip = 0;
         var callstack = new ArrayList<BlobInvocation>();
+
         while (globals.size() < p.getGlobalCount())
             globals.add(null);
 
@@ -145,9 +146,9 @@ public class VM {
                     var type = constant.type();
 
                     switch (type) {
+                        case STRING -> stack.add(new Value.Str((String) constant.value()));
                         case INT -> stack.add(new Value.Number((int) constant.value()));
                         case CHAR -> stack.add(new Value.Char((char) constant.value()));
-                        case STRING -> stack.add(new Value.Str((String) constant.value()));
                         case BOOL -> stack.add(new Value.Bool((boolean) constant.value()));
                         default -> throw new IllegalArgumentException("Unexpected value: " + type);
                     }
@@ -193,6 +194,7 @@ public class VM {
                     }
                     final var operands = stack.subList(stack.size() - aty - 1,
                             stack.size());
+
                     final var closure = ((Value.FunctionValue) operands.getFirst());
 
                     final var newLocals = new Value[closure.localCount()];
@@ -206,7 +208,12 @@ public class VM {
                         stack.removeLast();
                 }
 
-                case POP -> stack.removeLast();
+                case POP -> {
+                    if (stack.isEmpty()) {
+                        throw new IllegalStateException("POP attempted on an empty stack. Check your generated code.");
+                    }
+                    stack.removeLast();
+                }
 
 
                 case PUSH_TRUE -> {

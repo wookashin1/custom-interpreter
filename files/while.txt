@@ -1,0 +1,5 @@
+broj i = 0;
+dok (i < 5) {
+    ispisi(i);
+    i = i + 1;
+}

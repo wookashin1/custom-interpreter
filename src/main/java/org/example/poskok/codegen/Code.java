@@ -42,7 +42,7 @@ public enum Code {
     OR,
     NOT,
 
-    SCAN,
+    SCAN(1),
     PRINT,
     EXIT
     ;

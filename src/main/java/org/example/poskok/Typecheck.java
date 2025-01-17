@@ -26,7 +26,6 @@ public class Typecheck {
     public void typecheck(Statement statement){
         switch (statement){
             case ForStatement forStatement ->{
-                //prvi deo for petlje mora biti inicijalizacija ili deklaracija, u suprotnom greska
                 Tree initialization = forStatement.getInitialization();
                 if (initialization instanceof DeclarationStatement declaration) {
                     typecheck(declaration);
@@ -36,7 +35,6 @@ public class Typecheck {
                     p.error(forStatement.getLocation(),
                             "Invalid initialization statement in for loop");
                 }
-                //condition mora biti Bool
                 Expr condition = forStatement.getCondition();
                 if (condition != null) {
                     condition = typecheck(condition);
@@ -47,7 +45,6 @@ public class Typecheck {
                     }
                 }
 
-                //proveravamo body i update
                 Expr update = forStatement.getUpdate();
                 if (update != null) {
                     typecheck(update);
@@ -59,7 +56,6 @@ public class Typecheck {
                 }
             }
             case FunctionStatement functionStatement ->{
-                //old function mi je "starija funkcija" da ako imam ugnjezdenu funkciju mogu da se vratim na gornju
                 FunctionStatement oldFunctionStatement = currentFunction;
                 functions.add(functionStatement);
                 try {
@@ -211,7 +207,6 @@ public class Typecheck {
                 // Proveravamo i typecheckujemo sve elemente niza
                 values.replaceAll(this::typecheck);
 
-                // Ako je niz prazan, eh, neka bude broj. stagod.
                 if (values.isEmpty()) {
                     arrayLiteralExpression.setResultType(p.arrayOfTypes(p.getNumberType()));
                     return arrayLiteralExpression;
@@ -336,48 +331,28 @@ public class Typecheck {
                 return unaryExpression;
             }
             case FunctionCallExpression functionCallExpression -> {
-                // Get the function name and arguments
+                // uzimamo ime fje i argumente
                 DeclarationStatement functionName = functionCallExpression.getFunctionDeclaration();
                 List<Type> argumentTypes = new ArrayList<>();
 
-                // Collect the argument types from the expression
+                // typecheck za svaki arg i dodajemo u listu tipova
                 for (Expr arg : functionCallExpression.getArguments()) {
                     typecheck(arg);
-                    argumentTypes.add(arg.getResultType()); // Assuming each argument is already typechecked
+                    argumentTypes.add(arg.getResultType());
                 }
 
-
-                // Look up the function in the symbol table or function registry
+                // trazimo funkciju iz liste svih fja
                 FunctionType function = getFunction(functionName.getName(), argumentTypes);
                 if (function == null) {
-                    // Function not found, report an error
                     p.error(functionCallExpression.getLocation(),
                             "Function '%s' with arguments %s not found.",
                             functionName, argumentTypes.stream().map(Type::userReadableName).toList()
                     );
                     return functionCallExpression;
                 }
-                // Function found, set the result type to the return type of the function
+                // setujemo povratnu vrednost fje
                 functionCallExpression.setResultType(function.getReturnType());
 
-                // Validate the number of arguments (can be redundant if `getFunction` already checks this).
-                final var expectedArgCount = function.getArgumentTypes().size();
-                final var argCount = functionCallExpression.getArguments().size();
-                if (argCount != expectedArgCount) {
-                    p.error(expr.getLocation(),
-                            "Trying to call function '%s' with %d arguments, but expected %d.",
-                            functionName, argCount, expectedArgCount);
-                    return functionCallExpression;
-                }
-
-                // Type-check and convert each argument against the corresponding parameter type
-                for (int i = 0; i < argCount; i++) {
-                    Type paramType = function.getArgumentTypes().get(i); // Expected type for this argument
-                    Expr arg = functionCallExpression.getArguments().get(i); // Actual argument in the call
-
-                    // Try to convert the argument to the expected type
-                    tryAndConvert(paramType, arg); // This will throw an error if conversion fails
-                }
                 return functionCallExpression;
             }
             case VariableExpression variableExpression -> {
@@ -408,8 +383,8 @@ public class Typecheck {
                     return new FunctionType(func.getReturnType(), funcParamsTypes);
                 }else{
                     p.error(func.getLocation(),"Function expects arguments: %s, but got %s",
-                            argumentTypes.stream().map(Type::userReadableName).toList(),
-                            funcParamsTypes.stream().map(Type::userReadableName).toList());
+                            funcParamsTypes.stream().map(Type::userReadableName).toList(),
+                            argumentTypes.stream().map(Type::userReadableName).toList());
                 }
             }
         }

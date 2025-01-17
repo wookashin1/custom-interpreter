@@ -4,13 +4,11 @@ import java.io.PrintStream;
 import java.util.Arrays;
 import java.util.List;
 
-/** A value used by the VM. */
+
 public sealed interface Value {
 
-    /** Prints this value to the provided output stream. */
     void print(PrintStream out);
 
-    /** Numeric value. */
     public record Number(int number) implements Value {
         @Override
         public void print(PrintStream out) {
@@ -18,7 +16,6 @@ public sealed interface Value {
         }
     }
 
-    /** Char value. */
     public record Char(char character) implements Value {
 
         @Override
@@ -27,7 +24,6 @@ public sealed interface Value {
         }
     }
 
-    /** Boolean value. */
     public record Bool(boolean value) implements Value {
         @Override
         public void print(PrintStream out) {
@@ -35,7 +31,6 @@ public sealed interface Value {
         }
     }
 
-    /** String value. */
     public record Str(String value) implements Value {
         @Override
         public void print(PrintStream out) {

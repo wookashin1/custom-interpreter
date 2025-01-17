@@ -8,16 +8,12 @@ public class BlobInvocation {
 
     private final List<Value> operandStack = new ArrayList<>();
 
-    /** blob koji se trenutno izvrsava. */
     private final Blob blob;
 
-    /** upvalue tabela. */
     private final Value[] upvalues;
 
-    /** Local tabela. */
     private final Value[] locals;
 
-    /** prethodni instructionPointer. */
     private final int prevIp;
 
     public BlobInvocation(Blob blob, Value[] upvalues, Value[] locals, int prevIp) {
@@ -26,9 +22,7 @@ public class BlobInvocation {
         this.locals = locals;
         this.prevIp = prevIp;
     }
-    /**
-     * Konstruktor za toplevel blob. Nema lokalnih promenljivih niti upvalues.
-     */
+
     public BlobInvocation(Blob blob) {
         this(blob, null, null, -1);
     }
