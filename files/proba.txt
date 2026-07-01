@@ -1,0 +1,12 @@
+broj a = [1,2,3];
+
+broj fun(broj a, broj b){
+    broj c = a + b;
+    vrati c;
+}
+
+broj k = fun(a[1], a[2]);
+
+ispisi(k);
+
+ispisi(a);

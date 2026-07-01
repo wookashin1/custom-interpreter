@@ -1,0 +1,32 @@
+broj a = 10;
+niska tekst = "Hello, world!";
+karakter kar = 'P';
+bulo uslov = a < 15;
+
+ispisi("Demonstracija tipova:");
+
+ispisi("Broj a:");
+ispisi(a);
+
+ispisi("tekst:");
+ispisi(tekst);
+
+ispisi("karakter:");
+ispisi(kar);
+
+ispisi("Logicki uslov (a < 15):");
+ispisi(uslov);
+
+ako (uslov) {
+    ispisi("Uslov je tacan.");
+} inace {
+    ispisi("Uslov nije tacan.");
+}
+
+broj i = 0;
+dok (i < 5) {
+    ispisi(i);
+    i = i + 1;
+}
+
+ispisi("Kraj programa.");
